@@ -44,13 +44,17 @@ def prepare(cfg: dict, files: dict[str, Path] | None = None, out_dir: Path | Non
     out = out_dir or processed_dir(cfg, "alibaba_v2018")
     out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
+    con.execute("SET enable_progress_bar=false")
     cols = "{" + ", ".join(f"'{n}': '{'VARCHAR' if n == 'machine_id' else 'DOUBLE'}'" for n in USAGE_COLS) + "}"
     con.execute(f"CREATE VIEW u AS SELECT * FROM read_csv('{files['machine_usage']}', header=false, columns={cols})")
     mcols = "{" + ", ".join(f"'{n}': '{'DOUBLE' if n in ('time_stamp', 'cpu_num', 'mem_size') else 'VARCHAR'}'"
                             for n in META_COLS) + "}"
     con.execute(f"CREATE VIEW m AS SELECT * FROM read_csv('{files['machine_meta']}', header=false, columns={mcols})")
     con.execute(f"COPY m TO '{out / 'machine_meta.parquet'}' (FORMAT parquet)")
-    stats: dict = {"usage_rows": con.execute("SELECT count(*) FROM u").fetchone()[0],
+    stats: dict = {"null_mem_gps_rows": con.execute("SELECT count(*) FROM u WHERE mem_gps IS NULL").fetchone()[0],
+                   "null_mkpi_rows": con.execute("SELECT count(*) FROM u WHERE mkpi IS NULL").fetchone()[0],
+                   "negative_disk_io_rows": con.execute("SELECT count(*) FROM u WHERE disk_io_percent < 0").fetchone()[0],
+                   "usage_rows": con.execute("SELECT count(*) FROM u").fetchone()[0],
                    "machines_total": con.execute("SELECT count(DISTINCT machine_id) FROM u").fetchone()[0],
                    "time_stamp_range_s": con.execute("SELECT min(time_stamp), max(time_stamp) FROM u").fetchone(),
                    "meta_status_values": dict(con.execute("SELECT status, count(*) FROM m GROUP BY 1").fetchall())}
@@ -58,12 +62,17 @@ def prepare(cfg: dict, files: dict[str, Path] | None = None, out_dir: Path | Non
                     ORDER BY hash(machine_id || '{cfg['seed']}') LIMIT {int(c['n_machines'])}""")
     if c["resample"] != "1min":
         raise ValueError("only 1min resampling is implemented")
+    # Negative values (for example disk_io_percent = -1) are missing-value sentinels: set to NULL.
+    # mem_gps and mkpi are dropped: they are empty for the sampled machines (checked 2026-12-10).
+    con.execute("CREATE MACRO nullif_neg(x) AS CASE WHEN x < 0 THEN NULL ELSE x END")
     con.execute("""
         CREATE TEMP TABLE res AS
         SELECT machine_id, CAST(floor(time_stamp / 60) AS BIGINT) AS minute,
-               avg(cpu_util_percent) AS cpu, avg(mem_util_percent) AS mem, avg(mem_gps) AS mem_gps,
-               avg(mkpi) AS mkpi, avg(net_in) AS net_in, avg(net_out) AS net_out,
-               avg(disk_io_percent) AS disk_io, count(*) AS samples
+               avg(nullif_neg(cpu_util_percent)) AS cpu, avg(nullif_neg(mem_util_percent)) AS mem,
+               avg(nullif_neg(net_in)) AS net_in, avg(nullif_neg(net_out)) AS net_out,
+               avg(nullif_neg(disk_io_percent)) AS disk_io, count(*) AS samples,
+               count(*) FILTER (WHERE disk_io_percent < 0 OR cpu_util_percent < 0 OR mem_util_percent < 0
+                                OR net_in < 0 OR net_out < 0) AS negative_values
         FROM u WHERE machine_id IN (SELECT machine_id FROM pick) AND time_stamp >= 0
         GROUP BY 1, 2
     """)

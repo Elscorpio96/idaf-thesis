@@ -105,46 +105,57 @@ def prepare(cfg: dict, parquet_files: list[Path] | None = None, out_dir: Path | 
     out = out_dir or processed_dir(cfg, "backblaze")
     out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
+    tmp = cfg["_data_root"] / "duckdb_tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    con.execute(f"SET memory_limit='{c.get('duckdb_memory_limit', '9GB')}'")
+    con.execute(f"SET temp_directory='{tmp}'")
+    con.execute("SET enable_progress_bar=false")
     if threads:
         con.execute(f"SET threads={threads}")
     con.execute("SET preserve_insertion_order=false")
     con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({_sql_list(files)}, union_by_name=true)")
     stats: dict = {"raw_rows": con.execute("SELECT count(*) FROM raw").fetchone()[0]}
 
-    # 1. Cleaning: drop rows without identifiers, one row per drive-day (failure flag wins),
-    #    first failure date per drive, drop drive-days after it.
-    con.execute(f"""
-        CREATE TEMP TABLE clean AS
-        WITH r AS (
-            SELECT * FROM raw WHERE serial_number IS NOT NULL AND model IS NOT NULL AND date IS NOT NULL
-        ), dedup AS (
-            SELECT * EXCLUDE (rn) FROM (
-                SELECT *, row_number() OVER (PARTITION BY serial_number, date ORDER BY failure DESC) AS rn FROM r
-            ) WHERE rn = 1
-        ), fail AS (
-            SELECT serial_number, min(date) AS failure_date FROM dedup WHERE failure = 1 GROUP BY 1
-        )
-        SELECT d.*, f.failure_date,
-               {_group_case(cfg)} AS grp,
-               {_period_case(cfg)} AS period
-        FROM dedup d LEFT JOIN fail f USING (serial_number)
-        WHERE f.failure_date IS NULL OR d.date <= f.failure_date
-    """)
-    stats["rows_after_cleaning"] = con.execute("SELECT count(*) FROM clean").fetchone()[0]
+    nb = int(c["hash_buckets"])
+
+    def clean_sql(bucket_filter: str) -> str:
+        """Cleaning for one bucket of serials: drop rows without identifiers, one row per drive-day
+        (failure flag wins), first failure date per drive, drop drive-days after it, then keep each
+        serial only inside its own set's period. Every serial falls in exactly one bucket."""
+        return f"""
+            WITH r AS (
+                SELECT * FROM raw WHERE serial_number IS NOT NULL AND model IS NOT NULL AND date IS NOT NULL
+                  AND {bucket_filter}
+            ), dedup AS (
+                SELECT * EXCLUDE (rn) FROM (
+                    SELECT *, row_number() OVER (PARTITION BY serial_number, date ORDER BY failure DESC) AS rn FROM r
+                ) WHERE rn = 1
+            ), fail AS (
+                SELECT serial_number, min(date) AS failure_date FROM dedup WHERE failure = 1 GROUP BY 1
+            )
+            SELECT d.*, f.failure_date, {_group_case(cfg)} AS grp, {_period_case(cfg)} AS period
+            FROM dedup d LEFT JOIN fail f USING (serial_number)
+            WHERE f.failure_date IS NULL OR d.date <= f.failure_date
+        """
+
     stats["rows_dropped_missing_id"] = con.execute(
         "SELECT count(*) FROM raw WHERE serial_number IS NULL OR model IS NULL OR date IS NULL").fetchone()[0]
-    stats["serials_in_two_models"] = con.execute(
-        "SELECT count(*) FROM (SELECT serial_number FROM clean GROUP BY 1 HAVING count(DISTINCT model) > 1)").fetchone()[0]
 
-    # 2. Keep each serial only inside its own set's period.
-    con.execute("CREATE TEMP TABLE kept AS SELECT * FROM clean WHERE period = grp")
-
-    # 3. Drive models with enough failures in the train set.
+    # Drive models with enough failed drives in the train set (light pass over four columns).
+    tr = c["periods"]["train"]
     con.execute(f"""
         CREATE TEMP TABLE models AS
-        SELECT model, count(DISTINCT serial_number) FILTER (WHERE failure = 1) AS train_failures,
-               count(DISTINCT serial_number) AS train_drives
-        FROM kept WHERE grp = 'train' GROUP BY 1
+        WITH f AS (SELECT serial_number, min(date) AS failure_date FROM raw WHERE failure = 1 GROUP BY 1),
+        t AS (
+            SELECT DISTINCT serial_number, model FROM raw
+            WHERE serial_number IS NOT NULL AND model IS NOT NULL
+              AND date BETWEEN DATE '{tr[0]}' AND DATE '{tr[1]}' AND {_group_case(cfg)} = 'train'
+        )
+        SELECT t.model,
+               count(*) FILTER (WHERE f.failure_date BETWEEN DATE '{tr[0]}' AND DATE '{tr[1]}') AS train_failures,
+               count(*) AS train_drives
+        FROM t LEFT JOIN f USING (serial_number)
+        GROUP BY 1
         HAVING train_failures >= {int(c['min_failures_per_model_in_train'])}
         ORDER BY train_failures DESC
     """)
@@ -178,26 +189,34 @@ def prepare(cfg: dict, parquet_files: list[Path] | None = None, out_dir: Path | 
                    f"AND CURRENT ROW)")
             roll_sql.append(f"avg({col}) OVER {win} AS {col}_mean{w}d")
             roll_sql.append(f"regr_slope({col}, epoch(date) / 86400.0) OVER {win} AS {col}_slope{w}d")
-    nb = int(c["hash_buckets"])
-    smart_list = ", ".join(smart_cols(cfg))
+    counts = {"rows_after_cleaning": 0, "rows_in_own_period": 0, "serials_in_two_models": 0}
     for b in range(nb):
-        sub = f"""
-            WITH base AS (
-                SELECT date, serial_number, model, capacity_bytes, failure, failure_date, grp, {smart_list}
-                FROM kept WHERE model IN (SELECT model FROM models) AND hash(serial_number) % {nb} = {b}
-            ), filled AS (
+        con.execute("DROP TABLE IF EXISTS clean_b")
+        con.execute(f"CREATE TEMP TABLE clean_b AS {clean_sql(f'hash(serial_number) % {nb} = {b}')}")
+        counts["rows_after_cleaning"] += con.execute("SELECT count(*) FROM clean_b").fetchone()[0]
+        counts["serials_in_two_models"] += con.execute(
+            "SELECT count(*) FROM (SELECT serial_number FROM clean_b GROUP BY 1 HAVING count(DISTINCT model) > 1)").fetchone()[0]
+        con.execute("DELETE FROM clean_b WHERE period IS DISTINCT FROM grp OR model NOT IN (SELECT model FROM models)")
+        counts["rows_in_own_period"] += con.execute("SELECT count(*) FROM clean_b").fetchone()[0]
+        con.execute("DROP TABLE IF EXISTS feat_b")
+        con.execute(f"""
+            CREATE TEMP TABLE feat_b AS
+            WITH filled AS (
                 SELECT date, serial_number, model, capacity_bytes, failure, failure_date, grp,
                        {', '.join(feat_sql)},
                        date - lag(date) OVER (PARTITION BY serial_number ORDER BY date) AS days_since_prev
-                FROM base
+                FROM clean_b
             )
             SELECT *, {', '.join(roll_sql)}, {', '.join(label_sql)} FROM filled
-        """
-        for s in ("train", "val", "test"):
-            p = out / "drive_days" / f"split={s}" / f"bucket={b:02d}.parquet"
+        """)
+        for s_ in ("train", "val", "test"):
+            p = out / "drive_days" / f"split={s_}" / f"bucket={b:02d}.parquet"
             p.parent.mkdir(parents=True, exist_ok=True)
-            con.execute(f"COPY (SELECT * FROM ({sub}) WHERE grp = '{s}') TO '{p}' (FORMAT parquet, COMPRESSION zstd)")
+            con.execute(f"COPY (SELECT * FROM feat_b WHERE grp = '{s_}') TO '{p}' (FORMAT parquet, COMPRESSION zstd)")
         log.info("bucket %d/%d done", b + 1, nb)
+    con.execute("DROP TABLE IF EXISTS clean_b")
+    con.execute("DROP TABLE IF EXISTS feat_b")
+    stats.update(counts)
 
     con.execute(f"CREATE VIEW dd AS SELECT * FROM read_parquet('{out}/drive_days/*/*.parquet', hive_partitioning=true)")
     per = {}

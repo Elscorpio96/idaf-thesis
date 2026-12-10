@@ -33,6 +33,7 @@ backblaze:
   rolling_windows_days: [7, 30]
   max_gap_fill_days: 3                      # forward-fill gaps up to this length, with a flag column
   hash_buckets: 16                          # feature building runs per bucket of serials to bound memory
+  duckdb_memory_limit: 9GB                  # DuckDB spills to data/duckdb_tmp beyond this
   emulator_pool:                            # trajectories for the testbed disk-health emulator (test group only)
     days_before_end: 90
     n_failed: 200

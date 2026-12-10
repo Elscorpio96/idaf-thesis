@@ -22,7 +22,7 @@ Backblaze (zips are kept; daily CSVs are deleted after conversion, one quarter a
 |---|---|---|
 | Loghub HDFS_v1 | `python scripts/prepare_data.py loghub` | zenodo.org |
 | Backblaze Drive Stats | `python scripts/prepare_data.py backblaze` | f001.backblazeb2.com |
-| Alibaba v2018 (planned) | `python scripts/prepare_data.py alibaba` | aliopentrace.oss-cn-beijing.aliyuncs.com |
+| Alibaba v2018 | `python scripts/prepare_data.py alibaba` | aliopentrace.oss-cn-beijing.aliyuncs.com |
 | CERT r4.2 (planned) | place `r4.2.tar.bz2` and `answers.tar.bz2` in `data/raw/cert_r42/`, then `python scripts/prepare_data.py cert` | manual download from KiltHub |
 | IDAF-TB run plans | `python scripts/prepare_data.py idaf-tb-plans` | none |
 
@@ -84,8 +84,10 @@ global seed is `20261210`.
 - 200 machines sampled by seeded hash; samples averaged per machine-minute with a sample count
   and a gap flag.
 - Split by day from trace start: days 0 to 4 train, day 5 validation, days 6 to 7 test.
-- `machine_meta.status` events are kept as a possible failure proxy; whether they mark failures is
-  checked before use.
+- Negative values are missing-value sentinels and become NULL; `mem_gps` and `mkpi` are dropped
+  (empty for the sampled machines).
+- `machine_meta.status` holds no failure events (only `USING` and `IMPORT_INSTALLING`), so this
+  trace is used for resource forecasting only.
 
 ### CERT Insider Threat r4.2 (planned)
 - Logon, file and device logs are combined. An event is malicious if its id appears in an r4.2
