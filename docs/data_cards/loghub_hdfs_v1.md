@@ -9,7 +9,7 @@
 | Cite | Xu et al., "Detecting Large-Scale System Problems by Mining Console Logs", SOSP 2009; Zhu et al., "Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics", ISSRE 2023 |
 | Archive size and checksum (source) | 186.6 MB, MD5 `76a24b4d9a6164d543fb275f89773260` (verified by the download script) |
 | Origin (source) | HDFS on a private cloud running benchmark workloads; labelled by handcrafted rules per block id (Loghub README) |
-| Size (source, to confirm) | about 11.2 million lines over 38.7 hours (as stated in the architecture draft from Loghub) |
+| Size (measured) | 11,175,629 log lines, 575,061 block sessions, 2008-11-09 20:35:18 to 2008-11-11 11:16:28 |
 
 ## Labels
 Provided by Loghub per block id in `anomaly_label.csv`: Normal (0) or Anomaly (1). The labels mark
@@ -26,13 +26,35 @@ problems in a storage system, not for tampering.
 Drain template parsing (depth 4, similarity 0.5); templates differing only in the number of
 consecutive wildcards merged; one session per block with event-id sequence and seconds between
 events. Full steps: `docs/prep_procedure.md`. Parser check on Loghub's 2,000-line sample: 14
-templates, matching Loghub's 14 reference templates line for line (test `test_drain_groups_hdfs_sample`).
+templates, matching Loghub's 14 reference templates line for line (test `test_drain_groups_hdfs_sample`);
+full-set check below.
 
 ## Measured statistics
-Not yet generated: the download host is not reachable from the current environment. After
-`python scripts/prepare_data.py loghub`, copy the counts from
-`data/processed/loghub_hdfs_v1/stats.json` (sessions, anomalies, anomaly rate, per-split counts,
-templates, unparseable lines).
+From `data/processed/loghub_hdfs_v1/stats.json` (prepared 2026-12-10, commit with this card) and
+`parser_check.json`.
+
+| Item | Value |
+|---|---|
+| Lines parsed / unparseable / without a block id | 11,175,629 / 0 / 0 |
+| Block sessions | 575,061 (all have a label; no label without a session) |
+| Anomalous sessions | 16,838 (2.93%) |
+| Drain templates (ours) | 47 |
+
+| Split (time) | Sessions | Anomalies | Anomaly rate | First timestamps |
+|---|---|---|---|---|
+| Train | 345,036 | 11,158 | 3.23% | 2008-11-09 20:35:18 to 2008-11-11 04:17:26 |
+| Validation | 115,012 | 4,000 | 3.48% | 2008-11-11 04:17:26 to 07:42:33 |
+| Test | 115,013 | 1,680 | 1.46% | 2008-11-11 07:42:33 to 11:04:13 |
+
+The random comparison split has 3,345 anomalies in test (2.91%). The time split's test set has
+about half the anomaly rate of training; precision-based metrics on it are therefore not directly
+comparable with random-split results in the literature.
+
+Parser check against Loghub's own event traces (`Event_traces.csv`, 29 events): every block's
+sequence has the same length as Loghub's, and our 47 templates are a refinement of Loghub's 29
+events at 99.9996% of the 11,175,629 event positions. Our templates split some of Loghub's
+exception events (E7, E10, E14, E18) by exception type; one of our templates (`PacketResponder <*>
+for block <*>`) merges 49 lines of Loghub's E8 into E11.
 
 ## Known limits
 - Anomalies are labelled by rules, so some label noise is possible.
