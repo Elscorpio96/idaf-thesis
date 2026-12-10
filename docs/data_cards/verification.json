@@ -1,0 +1,383 @@
+{
+  "verified_utc": "2026-12-10T10:29:00+00:00",
+  "checks": 47,
+  "failed": 0,
+  "results": [
+    {
+      "dataset": "loghub",
+      "check": "sessions",
+      "recomputed": 575061,
+      "stats_json": 575061,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "anomalies",
+      "recomputed": 16838,
+      "stats_json": 16838,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "event lines (sum over sessions)",
+      "recomputed": 11175629,
+      "stats_json": 11175629,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "test sessions",
+      "recomputed": 115013,
+      "stats_json": 115013,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "test anomalies",
+      "recomputed": 1680,
+      "stats_json": 1680,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "train sessions",
+      "recomputed": 345036,
+      "stats_json": 345036,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "train anomalies",
+      "recomputed": 11158,
+      "stats_json": 11158,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "val sessions",
+      "recomputed": 115012,
+      "stats_json": 115012,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "val anomalies",
+      "recomputed": 4000,
+      "stats_json": 4000,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "loghub",
+      "check": "train precedes test in time",
+      "recomputed": true,
+      "stats_json": true,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test drive-days",
+      "recomputed": 11283888,
+      "stats_json": 11283888,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test drives",
+      "recomputed": 64325,
+      "stats_json": 64325,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test failed drives",
+      "recomputed": 490,
+      "stats_json": 490,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test h7 positives",
+      "recomputed": 2766,
+      "stats_json": 2766,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test h7 labelled rows",
+      "recomputed": 10905850,
+      "stats_json": 10905850,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test h14 positives",
+      "recomputed": 5327,
+      "stats_json": 5327,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test h14 labelled rows",
+      "recomputed": 10464652,
+      "stats_json": 10464652,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test h30 positives",
+      "recomputed": 10883,
+      "stats_json": 10883,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "test h30 labelled rows",
+      "recomputed": 9455647,
+      "stats_json": 9455647,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train drive-days",
+      "recomputed": 61914720,
+      "stats_json": 61914720,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train drives",
+      "recomputed": 183045,
+      "stats_json": 183045,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train failed drives",
+      "recomputed": 2629,
+      "stats_json": 2629,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train h7 positives",
+      "recomputed": 17079,
+      "stats_json": 17079,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train h7 labelled rows",
+      "recomputed": 60833431,
+      "stats_json": 60833431,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train h14 positives",
+      "recomputed": 33973,
+      "stats_json": 33973,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train h14 labelled rows",
+      "recomputed": 59571633,
+      "stats_json": 59571633,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train h30 positives",
+      "recomputed": 70431,
+      "stats_json": 70431,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "train h30 labelled rows",
+      "recomputed": 56688085,
+      "stats_json": 56688085,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val drive-days",
+      "recomputed": 11241856,
+      "stats_json": 11241856,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val drives",
+      "recomputed": 62460,
+      "stats_json": 62460,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val failed drives",
+      "recomputed": 402,
+      "stats_json": 402,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val h7 positives",
+      "recomputed": 2366,
+      "stats_json": 2366,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val h7 labelled rows",
+      "recomputed": 10871271,
+      "stats_json": 10871271,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val h14 positives",
+      "recomputed": 4738,
+      "stats_json": 4738,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val h14 labelled rows",
+      "recomputed": 10438488,
+      "stats_json": 10438488,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val h30 positives",
+      "recomputed": 9785,
+      "stats_json": 9785,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "val h30 labelled rows",
+      "recomputed": 9447999,
+      "stats_json": 9447999,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "serials in two sets",
+      "recomputed": 0,
+      "stats_json": 0,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "drive-days after failure",
+      "recomputed": 0,
+      "stats_json": 0,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "backblaze",
+      "check": "models kept",
+      "recomputed": 19,
+      "stats_json": 19,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "test machine-minutes",
+      "recomputed": 571262,
+      "stats_json": 571262,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "test machines",
+      "recomputed": 200,
+      "stats_json": 200,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "train machine-minutes",
+      "recomputed": 1205157,
+      "stats_json": 1205157,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "train machines",
+      "recomputed": 199,
+      "stats_json": 199,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "val machine-minutes",
+      "recomputed": 286458,
+      "stats_json": 286458,
+      "in_data_card": true,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "val machines",
+      "recomputed": 199,
+      "stats_json": 199,
+      "in_data_card": null,
+      "ok": true
+    },
+    {
+      "dataset": "alibaba",
+      "check": "machine_meta has no failure-like status",
+      "recomputed": true,
+      "stats_json": true,
+      "in_data_card": null,
+      "ok": true
+    }
+  ]
+}

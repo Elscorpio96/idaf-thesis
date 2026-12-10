@@ -1,0 +1,47 @@
+# Implementation plan (updated 10 December 2026)
+
+This plan puts the frozen methodology (v1.0, 9 December 2026, with the dataset-roles change
+of 10 December 2026) into build steps. The three prepared public datasets each have one role.
+CERT r4.2 is optional, and no step depends on it.
+
+## Dataset roles
+
+| Dataset | Status | Role | Experiments | Objectives | Hypotheses | Not used for |
+|---|---|---|---|---|---|---|
+| Loghub HDFS_v1 | Prepared, verified | Log-based integrity threat and anomaly detection | E1 | O1, O3, O4 (detection accuracy, inference latency) | None (engine check) | Tampering or insider attacks |
+| Backblaze Drive Stats | Prepared, verified | Disk failure prediction at 7, 14 and 30 days; disk-health emulator trajectories | E2; emulator for E3 to E5 | O1, O3, O4 (prediction effectiveness, lead time) | None directly; feeds the emulator used for H1, H2 | Node, network or resource failures |
+| Alibaba v2018 | Prepared, verified | Resource utilisation analysis and forecasting only | E2 (resource) | O1, O3, O4 (forecast error, MASE) | None | Node-failure prediction (no failure records) |
+| IDAF-TB | Run plans generated; testbed being built | Joint integrity and availability incidents on one HDFS cluster | E3 to E6 | O2, O3, O4 | H1 to H4 | Production-scale claims |
+| CERT r4.2 | Optional | Insider behaviour, only if downloaded by hand | E1 supplement | O3, O4 | None | Any required result |
+
+O1 identify threats and availability factors; O2 design the integrated framework; O3 implement the
+AI models; O4 evaluate detection, prediction and response time against existing approaches.
+Node-failure prediction (24-hour node horizon, 30 minutes on the testbed) uses IDAF-TB only.
+
+Figures: `docs/data_cards/*.md`, checked by `python scripts/verify_stats.py`
+(47 of 47 checks passed on 10 December 2026, record in `docs/data_cards/verification.json`).
+
+## Build steps
+
+| # | Step | Output | Depends on | Status |
+|---|---|---|---|---|
+| 1 | Prepare and verify Loghub, Backblaze, Alibaba | `idaf_data/`, data cards, `verify_stats.py` | none | Done |
+| 2 | HDFS testbed in Docker (3, 5, 7 DataNodes) | `testbed/gen_compose.py`, smoke checks | none | Started: cluster, replication, audit log and checksum control work |
+| 3 | Workload generator (5 to 10 simulated users) | `testbed/workload/` | 2 | To do |
+| 4 | Injector: executes a run plan, writes the label log | `testbed/injector/` | 2, run plans | To do |
+| 5 | Disk-health emulator (replays Backblaze test-set drives) | `testbed/emulator/` | 1, 2 | To do |
+| 6 | Telemetry: audit log, DataNode logs, node metrics, SMART, checksums into Kafka | `testbed/collectors/` | 2 | To do |
+| 7 | Two pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | pilot report | 3 to 6 | To do |
+| 8 | Commit the frozen analysis plan (dated) | `docs/analysis_plan.md` | none | To do, before step 10 |
+| 9 | Engines on public data, validation sets only: integrity detectors on Loghub, disk predictor on Backblaze, resource forecaster on Alibaba | `idaf/engines/` | 1 | To do, parallel with 3 to 7 |
+| 10 | 44 training, validation and test runs; IDAF-TB dataset build | `data/idaf_tb/` | 7, 8 | To do |
+| 11 | Fusion, policy, alerts; integration | `idaf/fusion/` | 9, 10 | To do |
+| 12 | E1 to E6, 36 paired replays, statistics | results from logs | 8, 11 | To do |
+
+## Rules that hold at every step
+
+- No number is reported unless a script in this repository produced it from data or logs; the
+  script, configuration and commit are recorded with it.
+- Test sets (public and testbed) are opened once per experiment, after the analysis script is
+  frozen. Until then, engine work uses training and validation data only.
+- Every result keeps its run log (MLflow) and its configuration file.

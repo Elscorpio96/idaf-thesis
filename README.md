@@ -3,7 +3,7 @@
 Thesis code for an AI framework that detects data integrity threats in real time and predicts data
 unavailability in distributed big data systems (HDFS). Target journal: Big Data Research (Elsevier).
 
-## Current stage: datasets (Task 3)
+## Current stage: datasets done (Task 3), testbed and engines next
 
 | Path | What |
 |---|---|
@@ -14,6 +14,9 @@ unavailability in distributed big data systems (HDFS). Target journal: Big Data 
 | `docs/prep_procedure.md` | The documented preparation procedure |
 | `docs/data_cards/` | One data card per dataset |
 | `tests/` | Unit tests (`python -m pytest -q`) |
+| `scripts/verify_stats.py` | Recomputes every published dataset figure from the processed files |
+| `testbed/` | HDFS 3.4.3 Docker testbed (IDAF-TB) |
+| `docs/implementation_plan.md` | Dataset roles and build steps |
 
 Quick start:
 
