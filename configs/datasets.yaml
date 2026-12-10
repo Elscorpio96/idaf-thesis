@@ -1,0 +1,63 @@
+# Dataset configuration for IDAF (Task 3: data).
+# Every path is relative to the repository root unless absolute.
+# Changing any value here changes the prepared data: commit the change with a reason.
+
+data_root: data            # raw/ and processed/ live under this folder (ignored by git, tracked by DVC later)
+seed: 20261210             # global seed for every random choice in data preparation
+
+loghub_hdfs_v1:
+  url: https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1
+  md5: 76a24b4d9a6164d543fb275f89773260     # from the Zenodo record (Loghub v8, 2023-07-31)
+  archive: HDFS_v1.zip
+  drain:                   # Drain log parser (He et al., ICWS 2017), own implementation in idaf_data/drain.py
+    depth: 4
+    similarity_threshold: 0.5
+    max_children: 100
+  split: {train: 0.6, val: 0.2, test: 0.2}  # by first timestamp of each block session
+  random_split_for_comparison: true         # one extra random split, only to compare with published numbers
+
+backblaze:
+  base_url: https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/
+  # Two years: train on the first year, validate on the next 6 months, test on the last 6 months.
+  quarters: [Q3_2024, Q4_2024, Q1_2025, Q2_2025, Q3_2025, Q4_2025, Q1_2026, Q2_2026]
+  periods:
+    train: ["2024-07-01", "2025-06-30"]
+    val:   ["2025-07-01", "2025-12-31"]
+    test:  ["2026-01-01", "2026-06-30"]
+  # Each serial number belongs to exactly one set (hash of serial + seed), and only its rows
+  # inside that set's period are kept.
+  serial_groups: {train: 0.6, val: 0.2, test: 0.2}
+  horizons_days: [7, 14, 30]
+  min_failures_per_model_in_train: 30       # drive models with fewer failures in the train period are dropped
+  smart_attributes: [1, 5, 7, 9, 187, 188, 193, 194, 197, 198, 199, 241, 242]
+  rolling_windows_days: [7, 30]
+  max_gap_fill_days: 3                      # forward-fill gaps up to this length, with a flag column
+  hash_buckets: 16                          # feature building runs per bucket of serials to bound memory
+  emulator_pool:                            # trajectories for the testbed disk-health emulator (test group only)
+    days_before_end: 90
+    n_failed: 200
+    n_healthy: 400
+
+alibaba_v2018:
+  urls:
+    machine_meta: http://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/machine_meta.tar.gz
+    machine_usage: http://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/machine_usage.tar.gz
+  n_machines: 200          # sampled machines (seeded)
+  resample: 1min
+  split_days: {train: [0, 5], val: [5, 6], test: [6, 8]}   # [start_day, end_day) from trace start
+
+cert_r42:
+  article_id: 12841247     # KiltHub (Carnegie Mellon) "Insider Threat Test Dataset"
+  release: r4.2
+  sources: [logon, file, device]
+  split: {train: 0.6, val: 0.2, test: 0.2}  # by calendar time over the dataset span
+
+idaf_tb:
+  run_length_min: 120
+  warmup_min: 20
+  min_gap_min: 5
+  window_s: 60
+  at_risk_horizon_min: 30
+  min_live_replicas: 2
+  smart_minutes_per_day: 1          # emulator replays one Backblaze day per testbed minute
+  gradual_precursor_min: [30, 120]  # truncated so the precursor never starts inside the warm-up

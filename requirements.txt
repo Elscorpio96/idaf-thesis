@@ -1,0 +1,7 @@
+# Pinned to the versions the data pipeline was tested with (Python 3.13, 2026-12-10).
+duckdb==2.0.1
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==26.0.1
+PyYAML==6.0.3
+pytest==9.1.1
