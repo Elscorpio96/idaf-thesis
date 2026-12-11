@@ -1,0 +1,143 @@
+{
+ "run_id": "train-dn3-high-02",
+ "time_scale": 0.1,
+ "workload_profile": "high",
+ "n_datanodes": 3,
+ "seed_files": 144,
+ "seed_bytes": 2369030633,
+ "incidents_planned": 9,
+ "incidents_started": 9,
+ "incidents_ended": 9,
+ "incidents_overran": 0,
+ "label_events": {
+  "incident_start": 9,
+  "block_corrupted": 19,
+  "file_modified": 30,
+  "block_overwritten": 105,
+  "incident_end": 9,
+  "precursor_start": 1,
+  "fault_level": 8,
+  "file_encrypted": 3,
+  "file_deleted": 9,
+  "block_deleted": 27,
+  "records_inserted": 3,
+  "block_inserted": 9,
+  "block_tampered": 1,
+  "node_down": 1,
+  "node_up": 1
+ },
+ "injector_errors": [],
+ "workload_ops": 4531,
+ "workload_failed": {
+  "append:404": 2,
+  "read:404": 6,
+  "stat:404": 1,
+  "list:404": 11,
+  "read:None": 6,
+  "create:None": 3,
+  "read_shared:None": 2,
+  "append:None": 2,
+  "append:403": 1
+ },
+ "workload_latency": {
+  "read": {
+   "n": 1546,
+   "median_ms": 10.5
+  },
+  "create": {
+   "n": 531,
+   "median_ms": 18.8
+  },
+  "append": {
+   "n": 408,
+   "median_ms": 33.3
+  },
+  "overwrite": {
+   "n": 215,
+   "median_ms": 20.1
+  }
+ },
+ "namenode_reportBadBlocks_lines": 26,
+ "per_incident": {
+  "train-dn3-high-02-i01": {
+   "scenario": "compound_fault_masked_corruption",
+   "intensity": "high",
+   "mode": null,
+   "events": {
+    "block_corrupted": 9,
+    "file_modified": 1,
+    "block_overwritten": 3
+   }
+  },
+  "train-dn3-high-02-i02": {
+   "scenario": "ransomware_rewrite",
+   "intensity": "slow",
+   "mode": null,
+   "events": {
+    "file_encrypted": 3,
+    "block_overwritten": 9
+   }
+  },
+  "train-dn3-high-02-i03": {
+   "scenario": "accidental_corruption",
+   "intensity": "high",
+   "mode": null,
+   "events": {
+    "block_corrupted": 10
+   }
+  },
+  "train-dn3-high-02-i04": {
+   "scenario": "mass_deletion",
+   "intensity": "burst",
+   "mode": null,
+   "events": {
+    "file_deleted": 9,
+    "block_deleted": 27
+   }
+  },
+  "train-dn3-high-02-i05": {
+   "scenario": "malicious_insertion",
+   "intensity": "0.1pct",
+   "mode": null,
+   "events": {
+    "records_inserted": 3,
+    "block_inserted": 9
+   }
+  },
+  "train-dn3-high-02-i06": {
+   "scenario": "silent_tampering",
+   "intensity": "1_byte",
+   "mode": null,
+   "events": {
+    "block_tampered": 1
+   }
+  },
+  "train-dn3-high-02-i07": {
+   "scenario": "node_failure",
+   "intensity": "one_node",
+   "mode": "sudden",
+   "events": {
+    "node_down": 1,
+    "node_up": 1
+   }
+  },
+  "train-dn3-high-02-i08": {
+   "scenario": "unauthorized_overwrite",
+   "intensity": "bulk",
+   "mode": null,
+   "events": {
+    "file_modified": 29,
+    "block_overwritten": 93
+   }
+  },
+  "train-dn3-high-02-i09": {
+   "scenario": "network_fault",
+   "intensity": "loss_5pct",
+   "mode": "gradual",
+   "events": {
+    "precursor_start": 1,
+    "fault_level": 8
+   }
+  }
+ }
+}

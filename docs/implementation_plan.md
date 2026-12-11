@@ -1,4 +1,4 @@
-# Implementation plan (updated 10 December 2026)
+# Implementation plan (updated 11 December 2026)
 
 This plan puts the frozen methodology (v1.0, 9 December 2026, with the dataset-roles change
 of 10 December 2026) into build steps. The three prepared public datasets each have one role.
@@ -27,8 +27,8 @@ Figures: `docs/data_cards/*.md`, checked by `python scripts/verify_stats.py`
 |---|---|---|---|---|
 | 1 | Prepare and verify Loghub, Backblaze, Alibaba | `idaf_data/`, data cards, `verify_stats.py` | none | Done |
 | 2 | HDFS testbed in Docker (3, 5, 7 DataNodes) | `testbed/gen_compose.py`, smoke checks | none | Started: cluster, replication, audit log and checksum control work |
-| 3 | Workload generator (5 to 10 simulated users) | `testbed/workload/` | 2 | To do |
-| 4 | Injector: executes a run plan, writes the label log | `testbed/injector/` | 2, run plans | To do |
+| 3 | Workload generator (5 to 10 simulated users) | `testbed/workload/` | 2 | Built 11 Dec; checked in compressed smoke runs (`testbed/README.md`) |
+| 4 | Injector: executes a run plan, writes the label log | `testbed/injector/`, `testbed/run_plan.py` | 2, run plans | Built 11 Dec; all 12 scenarios exercised in compressed smoke runs. Real-time (2-hour) runs start at step 7 |
 | 5 | Disk-health emulator (replays Backblaze test-set drives) | `testbed/emulator/` | 1, 2 | To do |
 | 6 | Telemetry: audit log, DataNode logs, node metrics, SMART, checksums into Kafka | `testbed/collectors/` | 2 | To do |
 | 7 | Two pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | pilot report | 3 to 6 | To do |
