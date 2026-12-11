@@ -1,0 +1,85 @@
+# IDAF testbed (IDAF-TB): workload generator and injector parameters.
+# Frozen-methodology values (5 to 10 users, 2-hour runs, scenarios, intensity names) come from
+# configs/datasets.yaml (idaf_tb) and the run plans. Everything below is an implementation choice
+# made on 11 December 2026 and recorded in testbed/README.md; change it only with a dated note there.
+
+cluster:
+  namenode_url: http://namenode:9870
+  superuser: hadoop                 # HDFS superuser in apache/hadoop images
+  data_dir: /tmp/hadoop-hadoop/dfs/data
+  startup_timeout_s: 240
+  min_live_datanodes_wait_s: 180
+
+workload:
+  # Simulated users. low = 5 users, high = 10 users (methodology: 5 to 10 simulated users).
+  profiles:
+    low:
+      users: 5
+      think_time_s: 6.0             # mean of an exponential think time between one user's operations
+      batch_every_s: 900            # TestDFSIO-style batch job (write then read N files) every ...
+      scan_every_s: 600             # HiBench-style scan job (read a whole project directory) every ...
+    high:
+      users: 10
+      think_time_s: 1.5
+      batch_every_s: 420
+      scan_every_s: 300
+    smoke:                          # only for short compressed checks, never for experiment runs
+      users: 3
+      think_time_s: 1.0
+      batch_every_s: 60
+      scan_every_s: 30
+  seed_data:                        # written before t = 0 (not part of the 2-hour run)
+    projects_per_user: 3
+    csv_files_per_project: [3, 6]   # uniform integer range
+    csv_rows: [2000, 60000]         # rows per CSV dataset (about 60 bytes a row)
+    binary_files_per_user: 1        # large multi-block files (random bytes)
+    binary_mb: [64, 320]
+    shared_csv_files: 6             # /shared/reference, readable by all users
+    smoke_scale: 0.1                # smoke profile multiplies binary_mb and csv_rows by this
+  op_weights:                       # per user operation mix (normalised)
+    read_own: 30
+    read_shared: 10
+    write_new: 12
+    append_records: 10
+    list_dir: 15
+    overwrite_own: 5                # legitimate modification by the owner (a benign negative)
+    rename_archive: 4
+    delete_scratch: 6
+    stat: 8
+  new_file_rows: [500, 20000]
+  append_rows: [10, 500]
+  batch_files: 4
+  batch_file_mb: 32
+
+injector:
+  # Seeded per incident from the plan seed and incident id.
+  stolen_superuser_prob: 0.3        # share of API attacks using the superuser instead of the victim's credentials
+  overwrite:
+    row_change_frac: 0.05           # share of rows whose values are altered in an overwritten CSV
+    bulk_files: 30
+  tampering:
+    region_bytes: 65536             # contiguous bytes replaced in one block replica (1_block, many_blocks)
+    many_blocks: 10
+  insertion:
+    pct: {0.1pct: 0.001, 1pct: 0.01, 10pct: 0.10}
+    files: 3                        # CSV files of one project that receive poisoned rows
+  ransomware:
+    burst_window_frac: 0.15         # burst: all files rewritten inside the first 15% of the incident
+  deletion:
+    slow_files: 20
+    burst_projects: 2
+  corruption:
+    low: {replicas: 2, bits_per_replica: 1}
+    high: {replicas: 10, bits_per_replica: 8}
+  node_failure:
+    sudden_signal: KILL             # docker kill (abrupt crash)
+    gradual_signal: TERM            # graceful stop after the precursor
+  resource:
+    mem_frac: {80pct: 0.80, 95pct: 0.95, 100pct: 1.00}   # of the DataNode container memory limit
+    cpu_workers: 2
+    disk_fill_mb: {80pct: 512, 95pct: 1024, 100pct: 2048}  # written to the DataNode data directory
+    ramp_steps: 6                   # gradual: pressure rises in this many steps over the precursor
+  network:
+    loss_pct: {loss_5pct: 5, loss_20pct: 20, partition: 100}
+    delay_ms: 20
+    ramp_steps: 6
