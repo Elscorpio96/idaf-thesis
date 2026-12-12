@@ -64,6 +64,12 @@ def put_large(h: WebHDFS, path: str, rng: random.Random, n_bytes: int, user: str
         left -= n
 
 
+def put_bytes(h: WebHDFS, path: str, data: bytes, user: str) -> None:
+    h.create(path, data[:CHUNK], user=user)
+    for i in range(CHUNK, len(data), CHUNK):
+        h.append(path, data[i:i + CHUNK], user=user)
+
+
 class OpLog:
     def __init__(self, path: Path, t0: float):
         self.f = open(path, "a", buffering=1)
@@ -77,6 +83,18 @@ class OpLog:
 
 
 # ---------------------------------------------------------------------------------------------
+def retry(fn, attempts: int = 5, wait_s: float = 5.0):
+    """Seed-phase writes right after cluster start can hit a DataNode that is not ready yet
+    (seen in the PR 1 review: broken pipe on the first create). Retry a few times."""
+    for k in range(attempts):
+        try:
+            return fn()
+        except (WebHDFSError, OSError):
+            if k == attempts - 1:
+                raise
+            time.sleep(wait_s)
+
+
 def seed(cfg: dict) -> dict:
     w = cfg["workload"]
     sd = w["seed_data"]
@@ -93,7 +111,8 @@ def seed(cfg: dict) -> dict:
     rng = sub_rng(cfg["seed"], "shared")
     for k in range(sd["shared_csv_files"]):
         p = f"/shared/reference/ref_{k:02d}.csv"
-        h.create(p, csv_rows(rng, max(100, int(rng.randint(*sd["csv_rows"]) * scale)), "ref"))
+        data = csv_rows(rng, max(100, int(rng.randint(*sd["csv_rows"]) * scale)), "ref")
+        retry(lambda: h.create(p, data))
         inv["shared"].append(p)
     for u in users:
         rng = sub_rng(cfg["seed"], "seed", u)
@@ -109,12 +128,14 @@ def seed(cfg: dict) -> dict:
             for k in range(rng.randint(*sd["csv_files_per_project"])):
                 path = f"{pdir}/d{k:02d}.csv"
                 rows = max(100, int(rng.randint(*sd["csv_rows"]) * scale))
-                h.create(path, csv_rows(rng, rows, u), user=u)
+                data = csv_rows(rng, rows, u)
+                retry(lambda: h.create(path, data, user=u))
                 files.append(path)
         for b in range(sd["binary_files_per_user"]):
             path = f"{home}/bin/blob_{b}.bin"
             size = int(rng.randint(*sd["binary_mb"]) * scale * 1024 * 1024)
-            put_large(h, path, rng, size, u)
+            blob = random.Random(rng.random()).randbytes(size)       # fixed content, so a retry writes the same bytes
+            retry(lambda: put_bytes(h, path, blob, u))
             files.append(path)
         inv["files"][u] = files
     return inv
