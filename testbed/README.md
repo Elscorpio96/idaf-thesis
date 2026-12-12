@@ -12,8 +12,12 @@ and Python 3.10.12 (Ubuntu 22.04 packages); `run_meta.json` records the image id
 ```bash
 docker build -t idaf/hadoop-tools:3.4.3 testbed/          # once
 python scripts/prepare_data.py idaf-tb-plans               # once: the 83 seeded run plans
+python scripts/prepare_data.py backblaze                   # once: also builds the emulator pool
 python testbed/run_plan.py data/idaf_tb/plans/train-dn3-low-01.json
+python testbed/summarize_run.py data/idaf_tb/runs/train-dn3-low-01
 ```
+
+`python testbed/make_pilot_plans.py` writes the two pilot plans (own run ids, not among the 83).
 
 `run_plan.py` starts a fresh cluster with the plan's DataNode count, seeds the users' data, takes
 the block map, starts the workload at t0, runs the injector until the plan ends, takes the final
@@ -84,6 +88,39 @@ compound incidents keep the class of each part for H2.
 `--time-scale` (for example 0.1) compresses every plan time. It exists only to check the tooling
 quickly; experiment runs use 1.0.
 
+## Disk-health emulator (`testbed/emulator/`)
+
+Each DataNode replays one Backblaze drive's raw SMART history from the emulator pool
+(`data/processed/backblaze/emulator_pool.parquet`: test-group drives only, last 90 days each, built
+by `python scripts/prepare_data.py backblaze`). The plan fixes the role of each node (failing:
+a drive that failed; healthy: a drive that survived) and its `trajectory_rank`; the drive is that
+rank modulo the pool size of its class, sorted by serial number, and no two nodes share a drive.
+One Backblaze day lasts one testbed minute, and day 0 (failure day, or last day for a healthy
+drive) falls at the node's `replay_end_s`, so a gradual node failure's SMART decline is its
+precursor. Earlier times hold the first pool day. Missing days repeat the previous row, marked
+`filled`. Nothing is sent for a stopped container. `run_meta.json` records the drive per node.
+
+## Telemetry collectors (`testbed/collectors/`)
+
+Host-side threads publish every record to `telemetry/<topic>.jsonl` in the run directory and to
+Kafka (`idaf.<topic>`, single-node KRaft broker `apache/kafka:3.9.1` started by
+`gen_compose.py --kafka`; containers use `kafka:19092`, the host `localhost:9092`):
+
+| Topic | Source | Rate |
+|---|---|---|
+| `audit` | NameNode audit log, parsed into allowed, ugi, ip, cmd, src, dst, perm, proto | every line |
+| `dnlog` | NameNode and DataNode daemon logs (`docker logs -f`, followed again after a restart) | every line |
+| `metrics` | Docker API per container (CPU, memory, network, block I/O, throttling); NameNode FSNamesystem JMX (capacity, missing, corrupt, under-replicated blocks, live and dead nodes); DataNode JMX activity counters | every 10 s |
+| `replica` | replica scanner: SHA-256 of finalized replica files read from each DataNode's disk, up to 256 MB per node per round, rotating through all replicas | every 30 s |
+| `smart` | disk-health emulator | one record per node per emulated day |
+
+The data card's "flows" are covered by per-container network counters (bytes and drops); no
+per-connection flow records are collected. The replica scanner reads files directly, so it does
+not trigger HDFS's own checksum reporting (that stays the `checksum_only` baseline).
+`summarize_run.py` adds a label check: for every tampered or corrupted replica in the label log,
+whether a later scan saw its hash change and differ from the other replicas; for every deleted or
+overwritten replica, whether scans stopped seeing it.
+
 ## Known limits and choices (11 December 2026)
 
 - WebHDFS writes are audited with the DataNode's address: the NameNode logs `create` and `append`
@@ -93,16 +130,14 @@ quickly; experiment runs use 1.0.
   entries themselves. Moving both to the RPC client would change this; not done, because a JVM per
   operation cannot sustain the high-workload rate.
 - The gradual node-failure precursor is the failing-drive SMART replay of the disk-health
-  emulator (build step 5, not built yet). Until then the injector logs `precursor_start` and the
-  node stops at the incident start with no other precursor signal.
+  emulator (added 12 December 2026); the injector itself only logs `precursor_start`.
 - The DataNodes share the host disk, so the 80/95/100% levels of resource exhaustion apply to
   the container memory limit; the disk fill is a fixed size, not a share of a dedicated disk.
 - `block_map_start.json` is taken just before t0. Blocks created during the run are absent from
   it; `block_map_end.json` is kept as well. `labels.py` uses the start map (conservative, as
   documented there).
-- DataNode and NameNode daemon logs go to stdout in this image; `run_plan.py` saves them with
-  `docker logs` at the end of a run (`logs/<node>/daemon.log`). Live streaming into Kafka belongs
-  to the collectors (build step 6).
+- DataNode and NameNode daemon logs go to stdout in this image; the collectors stream them during
+  the run and `run_plan.py` also saves them with `docker logs` at the end (`logs/<node>/daemon.log`).
 
 ## Setup checks (not experimental results)
 
@@ -147,3 +182,17 @@ Together the four plans covered all 12 scenarios. What the runs showed, and what
   the NameNode daemon log had 7, 26 and 9 `reportBadBlocks` lines in runs 2 to 4 (run 1 predates
   saving daemon logs).
 
+
+12 December 2026, emulator and collectors (same container; Backblaze pool rebuilt from scratch,
+`verify_stats.py` 30 of 30 checks passed). Two training plans at `--time-scale 0.05`, smoke
+workload, 3 DataNodes; summaries in `docs/setup_checks/smoke_20261212_*.json`:
+
+- train-dn3-low-02 (collectors, no emulator): 0 injector errors, 0 Kafka errors; topics
+  `idaf.audit`, `idaf.dnlog`, `idaf.metrics`, `idaf.replica`. Label check: 4 of 4 tampered or
+  corrupted replicas were later seen with a changed hash that differed from the other replicas;
+  150 of 150 deleted or overwritten replicas stopped appearing in scans.
+- train-dn3-low-01 (with emulator): 0 injector errors; `idaf.smart` added. The degrading node
+  replayed a failed HGST drive (SMART 5 rose from 0 to 115, SMART 197 to 48 over the last 40
+  emulated days), the gradual node-failure node a failed Toshiba drive, the third node a healthy
+  WDC drive. Label check: 11 damaged replicas, 10 seen changed against an earlier scan and 11
+  differing from their peers; 90 of 90 removed replicas gone.

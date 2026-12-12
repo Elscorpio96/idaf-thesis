@@ -159,3 +159,47 @@ def test_workload_rows_are_seeded():
     assert csv_rows(sub_rng(1, "x"), 50, "u01") == csv_rows(sub_rng(1, "x"), 50, "u01")
     rows = csv_rows(sub_rng(1, "x"), 50, "u01").decode().splitlines()
     assert len(rows) == 50 and all(r.count(",") == 4 for r in rows)
+
+
+# --- disk-health emulator ------------------------------------------------------------------------
+def _pool():
+    rows = []
+    for serial, failed in [("F1", 1), ("F2", 1), ("H1", 0), ("H2", 0), ("H3", 0)]:
+        for d in range(-89, 1):
+            if d % 7 == 3:                     # gaps, as in Backblaze
+                continue
+            rows.append({"serial_number": serial, "model": "M", "failed": failed, "day_offset": d,
+                         "smart_5_raw": float(max(0, d + 89) if failed else 0), "smart_9_raw": 1000.0 + d})
+    return pd.DataFrame(rows)
+
+
+def test_emulator_assignment_and_replay(tmp_path):
+    sys.path.insert(0, str(ROOT / "testbed" / "emulator"))
+    from emulator import DiskHealthEmulator, assign_drives, day_at
+
+    pool = _pool()
+    p = tmp_path / "pool.parquet"
+    pool.to_parquet(p)
+    plan = {"run_length_s": 7200, "emulator": {
+        "dn1": {"role": "failing", "degrading_node": True, "trajectory_rank": 7, "replay_end_s": 7200, "minutes_per_day": 1},
+        "dn2": {"role": "healthy", "degrading_node": False, "trajectory_rank": 4, "replay_end_s": 7200, "minutes_per_day": 1},
+        "dn3": {"role": "healthy", "degrading_node": False, "trajectory_rank": 4, "replay_end_s": 7200, "minutes_per_day": 1}}}
+    a = assign_drives(plan, pool)
+    assert a == assign_drives(plan, pool)                      # deterministic
+    assert a["dn1"].startswith("F") and a["dn2"].startswith("H") and a["dn2"] != a["dn3"]
+    # one day per minute, day 0 at replay end, clipped to the first pool day
+    assert day_at(7200, 7200, 1, -89) == 0 and day_at(7140, 7200, 1, -89) == -1 and day_at(0, 7200, 1, -89) == -89
+
+    class B:
+        def __init__(self):
+            self.recs = []
+
+        def publish(self, topic, rec):
+            self.recs.append((topic, rec))
+
+    emu = DiskHealthEmulator(plan, p, B(), t0=0, time_scale=1.0)
+    r = emu.record("dn1", 7200 - 60 * 10)
+    assert r["day_offset"] == -10 and r["failed_drive"] and r["smart_5_raw"] == 79.0
+    filled = emu.record("dn1", 7200 - 60 * 4)                   # day -4 is a gap (-4 % 7 == 3)
+    assert filled["filled"] and filled["smart_5_raw"] == 84.0  # carried forward from day -5
+    assert emu.record("dn2", 0)["smart_5_raw"] == 0.0

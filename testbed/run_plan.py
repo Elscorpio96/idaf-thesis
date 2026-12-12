@@ -17,6 +17,7 @@ data/idaf_tb/runs/<run_id>/:
   label_log.jsonl                             ground truth (schema in idaf_data/idaf_tb/labels.py)
   injector_actions.jsonl                      what the injector did in detail
   logs/<node>/                                hdfs-audit.log (NameNode) and daemon.log (docker logs) per node
+  telemetry/<topic>.jsonl                     audit, dnlog, metrics, replica, smart (also streamed to Kafka idaf.<topic>)
 
 --time-scale compresses every plan time (0.05 turns 2 hours into 6 minutes). It exists only for
 setup checks of the tooling; experiment runs use 1.0, and run_meta.json records the value.
@@ -38,8 +39,26 @@ import yaml
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE / "injector"))
+sys.path.insert(0, str(HERE / "collectors"))
+sys.path.insert(0, str(HERE / "emulator"))
+from bus import Bus  # noqa: E402
 from cluster import Cluster, block_map, dexec, sh  # noqa: E402
+from collectors import Collectors  # noqa: E402
+from emulator import DiskHealthEmulator  # noqa: E402
 from injector import Injector  # noqa: E402
+
+
+def wait_kafka(bootstrap: str, timeout_s: float = 120) -> None:
+    from confluent_kafka.admin import AdminClient
+    t0 = time.time()
+    while True:
+        try:
+            AdminClient({"bootstrap.servers": bootstrap}).list_topics(timeout=5)
+            return
+        except Exception:
+            if time.time() - t0 > timeout_s:
+                raise
+            time.sleep(2)
 
 
 def git_commit() -> str:
@@ -65,6 +84,8 @@ def main():
     ap.add_argument("--workload-profile", default=None, help="override the plan's workload (low/high); smoke for checks")
     ap.add_argument("--keep-cluster", action="store_true")
     ap.add_argument("--force", action="store_true", help="overwrite an existing run directory")
+    ap.add_argument("--no-kafka", action="store_true", help="telemetry only to JSONL files, no broker")
+    ap.add_argument("--no-emulator", action="store_true", help="run without the disk-health emulator (tooling checks only)")
     a = ap.parse_args()
 
     plan = json.load(open(a.plan))
@@ -81,7 +102,9 @@ def main():
     shutil.copy(a.plan, run_dir / "plan.json")
 
     compose = run_dir / "docker-compose.yml"
-    compose.write_text(sh([sys.executable, str(HERE / "gen_compose.py"), "--datanodes", str(n), "--run-dir", str(run_dir)]))
+    kafka = None if a.no_kafka else cfg["collectors"]["kafka_bootstrap"]
+    compose.write_text(sh([sys.executable, str(HERE / "gen_compose.py"), "--datanodes", str(n), "--run-dir", str(run_dir)]
+                          + (["--kafka"] if kafka else [])))
     dc = ["docker", "compose", "-p", "idaf", "-f", str(compose)]
     sh(dc + ["down", "-v", "--remove-orphans"], check=False)
     t_up = time.time()
@@ -89,6 +112,14 @@ def main():
     cl = Cluster(n)
     cl.wait_live(n, cfg["cluster"]["min_live_datanodes_wait_s"])
     cl.ip_map(refresh=True)
+    if kafka:
+        wait_kafka(kafka)
+    pool = None
+    if not a.no_emulator:
+        pool = Path(cfg["emulator"]["pool"])
+        pool = pool if pool.is_absolute() else ROOT / pool
+        if not pool.exists():
+            sys.exit(f"emulator pool {pool} missing: run scripts/prepare_data.py backblaze, or pass --no-emulator")
     print(f"[run] cluster up with {n} DataNodes in {time.time() - t_up:.0f} s", flush=True)
 
     profile = a.workload_profile or plan["workload"]
@@ -117,6 +148,16 @@ def main():
             "seed_bytes": sum(f.size for f in files.values())}
     (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1))
 
+    bus = Bus(run_dir / "telemetry", t0, kafka)
+    col = Collectors(cl, bus, run_dir, cfg, t0, a.time_scale)
+    col.start()
+    emu = None
+    if pool is not None:
+        emu = DiskHealthEmulator(plan, pool, bus, t0, a.time_scale, is_running=cl.running)
+        meta["emulator"] = emu.assignment()
+        (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
+        emu.start()
+
     dexec("idaf-client", ["python3", "/opt/idaf/workload/generator.py", "run", "--config",
                           "/opt/idaf/run/run_config.json"], detach=True)
     print(f"[run] t0 {meta['t0_utc']}, {duration:.0f} s, {len(plan['incidents'])} incidents", flush=True)
@@ -130,18 +171,28 @@ def main():
             break
         time.sleep(2)
 
+    if emu is not None:
+        emu.stop()
+    col.stop()
+    meta["telemetry"] = bus.close()
+
     for node in cl.nodes:   # every node back up before the final block map
         if not cl.running(node):
             cl.start(node)
     text, files = cl.fsck("/")
     (run_dir / "fsck_end.txt").write_text(text)
     (run_dir / "block_map_end.json").write_text(json.dumps(block_map(files), indent=0))
+    if kafka:
+        from confluent_kafka.admin import AdminClient
+        topics = AdminClient({"bootstrap.servers": kafka}).list_topics(timeout=10).topics
+        meta["kafka_topics"] = sorted(t for t in topics if t.startswith("idaf."))
     for node in ["namenode", *cl.nodes]:   # daemon logs go to stdout in these images; keep them per node
         with open(run_dir / "logs" / node / "daemon.log", "w") as f:
             subprocess.run(["docker", "logs", f"idaf-{node}"], stdout=f, stderr=subprocess.STDOUT)
     meta.update(t_end_epoch=time.time(), injector_errors=inj.errors)
-    meta["sha256"] = {p.name: sha256(p) for p in sorted(run_dir.glob("*.json*")) if p.name != "run_meta.json"}
-    (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1))
+    meta["sha256"] = {str(p.relative_to(run_dir)): sha256(p) for p in sorted([*run_dir.glob("*.json*"), *run_dir.glob("telemetry/*.jsonl")])
+                      if p.name != "run_meta.json"}
+    (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
     if not a.keep_cluster:
         sh(dc + ["down", "-v"], check=False)
     print(f"[run] done: {run_dir} ({len(inj.errors)} injector errors)", flush=True)

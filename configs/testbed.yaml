@@ -83,3 +83,14 @@ injector:
     loss_pct: {loss_5pct: 5, loss_20pct: 20, partition: 100}
     delay_ms: 20
     ramp_steps: 6
+
+emulator:
+  pool: data/processed/backblaze/emulator_pool.parquet   # built by scripts/prepare_data.py backblaze
+
+collectors:
+  kafka_bootstrap: localhost:9092   # broker from gen_compose.py --kafka; set to null to keep only the JSONL copies
+  metrics_every_s: 10               # Docker stats and JMX polling interval (wall seconds)
+  replica_scan:                     # replica scanner on each DataNode
+    every_s: 30
+    mb_per_round: 256               # at most this much replica data hashed per node per round
+    max_replicas_per_round: 200

@@ -39,6 +39,33 @@ CONFIG = {
 
 ENV_FILE = "./hadoop.env"
 
+# Single-node Kafka (KRaft) for the telemetry stream. Containers use kafka:19092, the host localhost:9092.
+KAFKA = """  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    container_name: idaf-kafka
+    mem_limit: {mem}
+    cpus: 1.0
+    networks: [idaf]
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://:19092,CONTROLLER://:9093,PLAINTEXT_HOST://:9092"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:19092,PLAINTEXT_HOST://localhost:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: "1"
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms512m"
+"""
+
 
 def service(name, command, mem, cpus, ports=None, volumes=None, extra_env=None, cap_add=None):
     cmd = command if isinstance(command, list) else ["hdfs", command]
@@ -66,6 +93,8 @@ def main():
     ap.add_argument("--dn-mem", default="1024m")
     ap.add_argument("--cpus", default="1.0")
     ap.add_argument("--client-mem", default="1536m")
+    ap.add_argument("--kafka", action="store_true", help="add a single-node Kafka broker (KRaft) for telemetry")
+    ap.add_argument("--kafka-mem", default="1g")
     ap.add_argument("--run-dir", default=None,
                     help="absolute path; logs go to <run-dir>/logs/<node> and the dir is mounted at /opt/idaf/run")
     a = ap.parse_args()
@@ -88,6 +117,8 @@ def main():
         out.append(service(name, ["sleep", "infinity"], a.client_mem, a.cpus,
                            volumes=[f"{code}/workload:/opt/idaf/workload:ro", f"{code}/injector:/opt/idaf/injector:ro"]
                            + ([f"{a.run_dir}:/opt/idaf/run"] if a.run_dir else [])))
+    if a.kafka:
+        out.append(KAFKA.format(mem=a.kafka_mem))
     out.append("networks:\n  idaf:\n    name: idaf\n    internal: false")
     print("\n".join(out))
     with open(__file__.replace("gen_compose.py", "hadoop.env"), "w") as f:
