@@ -149,7 +149,12 @@ class User(threading.Thread):
         self.u, self.cfg, self.log, self.stop_ev = name, cfg, log, stop
         self.w = cfg["workload"]
         self.prof = self.w["profiles"][cfg["workload_profile"]]
-        self.rng = sub_rng(cfg["seed"], "user", name)
+        # think times and op types come from their own stream, so an operation that fails (and so
+        # draws fewer numbers) does not shift the rest of the user's schedule; each operation's own
+        # choices (file, rows, values) come from a generator keyed by the operation's index
+        self.sched = sub_rng(cfg["seed"], "user", name, "schedule")
+        self.rng = sub_rng(cfg["seed"], "user", name, "op", 0)
+        self.k = 0
         self.h = WebHDFS(cfg["cluster"]["namenode_url"], user=name)
         self.files = [f for f in inv["files"].get(name, []) if f.endswith(".csv")]
         self.blobs = [f for f in inv["files"].get(name, []) if f.endswith(".bin")]
@@ -161,9 +166,11 @@ class User(threading.Thread):
 
     def run(self):
         while not self.stop_ev.is_set():
-            if self.stop_ev.wait(self.rng.expovariate(1.0 / self.prof["think_time_s"])):
+            if self.stop_ev.wait(self.sched.expovariate(1.0 / self.prof["think_time_s"])):
                 break
-            op = self.rng.choices(self.op_names, self.op_w)[0]
+            op = self.sched.choices(self.op_names, self.op_w)[0]
+            self.k += 1
+            self.rng = sub_rng(self.cfg["seed"], "user", self.u, "op", self.k)
             getattr(self, "op_" + op)()
 
     def _do(self, op: str, path: str, fn, nbytes: int | None = None):

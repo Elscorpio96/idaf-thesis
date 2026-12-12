@@ -50,8 +50,11 @@ HDFS through WebHDFS (`webhdfs.py`). Parameters are in `configs/testbed.yaml`.
 - A batch service user runs a TestDFSIO-style job (write then read 4 x 32 MB) and a scan service
   reads a whole project directory, HiBench-style. These copy the benchmarks' I/O pattern; they are
   not the benchmarks themselves, because the testbed has no YARN.
-- Every user has its own seeded random generator, so a run and its H3 replays attempt the same
-  sequence of operations. Timing still depends on HDFS latency.
+- Every user has a seeded schedule stream (think times and operation types) and a separate
+  seeded generator per operation (file, rows, values), so a run and its H3 replays attempt the
+  same sequence of operations even when some operations fail. Which file an operation picks can
+  still differ if earlier operations or the injector changed the user's file list; timing depends
+  on HDFS latency.
 - Output: `workload_oplog.jsonl`, one line per operation (time, user, op, path, bytes, latency,
   success, HTTP status on failure).
 
@@ -196,3 +199,7 @@ workload, 3 DataNodes; summaries in `docs/setup_checks/smoke_20261212_*.json`:
   emulated days), the gradual node-failure node a failed Toshiba drive, the third node a healthy
   WDC drive. Label check: 11 damaged replicas, 10 seen changed against an earlier scan and 11
   differing from their peers; 90 of 90 removed replicas gone.
+
+12 December 2026, real-time pilots and the supervisor's 10-point validation of PR 1: see
+`docs/validation/pr1_validation_report.md` (what works, what was tested, open issues) and
+`docs/validation/pilot_report.md`. Pilot runs are tooling checks, not experimental results.

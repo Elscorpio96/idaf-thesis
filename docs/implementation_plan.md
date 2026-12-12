@@ -31,12 +31,20 @@ Figures: `docs/data_cards/*.md`, checked by `python scripts/verify_stats.py`
 | 4 | Injector: executes a run plan, writes the label log | `testbed/injector/`, `testbed/run_plan.py` | 2, run plans | Built 11 Dec; all 12 scenarios exercised in compressed smoke runs. Real-time (2-hour) runs start at step 7 |
 | 5 | Disk-health emulator (replays Backblaze test-set drives) | `testbed/emulator/` | 1, 2 | Built 12 Dec; checked in a compressed smoke run |
 | 6 | Telemetry: audit log, DataNode logs, node metrics, SMART, checksums into Kafka | `testbed/collectors/` | 2 | Built 12 Dec (replica scanner for checksums; network counters instead of flow records); checked in compressed smoke runs |
-| 7 | Two pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | pilot report | 3 to 6 | To do |
+| 7 | Two pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | `docs/validation/pilot_report.md`, `docs/validation/pr1_validation_report.md` | 3 to 6 | Both pilots run in real time 12 Dec (pilot 1: 7 of 9 checks, fixes made; pilot 2: 9 of 9). Open: a third real-time pilot on the fixed code; memory check with IDAF services waits for steps 9 to 11 |
 | 8 | Commit the frozen analysis plan (dated) | `docs/analysis_plan.md` | none | To do, before step 10 |
 | 9 | Engines on public data, validation sets only: integrity detectors on Loghub, disk predictor on Backblaze, resource forecaster on Alibaba | `idaf/engines/` | 1 | To do, parallel with 3 to 7 |
 | 10 | 44 training, validation and test runs; IDAF-TB dataset build | `data/idaf_tb/` | 7, 8 | To do |
 | 11 | Fusion, policy, alerts; integration | `idaf/fusion/` | 9, 10 | To do |
 | 12 | E1 to E6, 36 paired replays, statistics | results from logs | 8, 11 | To do |
+
+## PR 1 validation (12 December 2026)
+
+The supervisor asked for a 10-point validation before PR 1 is merged. Report:
+`docs/validation/pr1_validation_report.md`, with the script outputs beside it. Re-run with
+`testbed/validate_run.py RUN_DIR [--kafka-dump FILE]`, `testbed/validate_plans.py`,
+`testbed/compare_runs.py RUN_A RUN_B` and `testbed/pilot_report.py RUN_DIR ...`.
+PR 1 is not merged until the supervisor approves; development stays on feature branches.
 
 ## Rules that hold at every step
 

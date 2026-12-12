@@ -260,9 +260,24 @@ def check_scenarios(r: Run, ip: str | None) -> dict:
     return out
 
 
+def load_block_map(d: Path) -> dict:
+    """Block map for block-window labels: block_map_union.json when the run wrote it,
+    otherwise the union of the start and end maps (runs before the periodic snapshots)."""
+    if (d / "block_map_union.json").exists():
+        return json.load(open(d / "block_map_union.json"))
+    union: dict = {}
+    for name in ("block_map_start.json", "block_map_end.json"):
+        if (d / name).exists():
+            for b, nodes in json.load(open(d / name)).items():
+                union.setdefault(b, [])
+                union[b] += [n for n in nodes if n not in union[b]]
+    return union
+
+
 def check_labels(r: Run) -> dict:
     log = read_label_log(r.d / "label_log.jsonl")
-    bm = json.load(open(r.d / "block_map_start.json"))
+    bm_start = json.load(open(r.d / "block_map_start.json"))
+    bm = load_block_map(r.d)
     run_len = int(r.plan["run_length_s"] * r.scale) + 1
     out = {}
     win = window_incident_labels(log, run_len, window_s=max(1, int(60 * r.scale)))
@@ -287,7 +302,9 @@ def check_labels(r: Run) -> dict:
         out["damage_events_outside_by_s"] = pct(np.array(late))
     ids = set(dmg.block_id)
     out["damaged_blocks"] = len(ids)
-    out["damaged_blocks_not_in_start_map"] = len(ids - set(bm))
+    out["damaged_blocks_not_in_start_map"] = len(ids - set(bm_start))
+    out["block_map_used"] = "union" if (r.d / "block_map_union.json").exists() else "start+end (no union file: run predates it)"
+    out["damaged_blocks_not_in_block_map"] = len(ids - set(bm))
     out["cls_counts"] = dict(Counter(dmg.cls))
     bw = block_window_labels(log, bm, run_len, window_s=max(1, int(60 * r.scale)),
                              horizon_s=int(r.cfg.get("at_risk_horizon_s", 1800) * r.scale))

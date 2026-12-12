@@ -1,0 +1,83 @@
+{
+ "plan_identical": true,
+ "seed": [
+  1584714210,
+  1584714210
+ ],
+ "emulator_identical": true,
+ "inventory_identical": true,
+ "users": {
+  "u01": {
+   "n_a": 330,
+   "n_b": 316,
+   "same_op_prefix": 279,
+   "same_op_and_path_prefix": 279,
+   "aligned_matching_entries": 315,
+   "compared": 316
+  },
+  "u02": {
+   "n_a": 366,
+   "n_b": 361,
+   "same_op_prefix": 361,
+   "same_op_and_path_prefix": 361,
+   "aligned_matching_entries": 361,
+   "compared": 361
+  },
+  "u03": {
+   "n_a": 259,
+   "n_b": 252,
+   "same_op_prefix": 153,
+   "same_op_and_path_prefix": 125,
+   "aligned_matching_entries": 238,
+   "compared": 252
+  }
+ },
+ "incidents": {
+  "train-dn3-low-01-i01": {
+   "a": 13,
+   "b": 13,
+   "common": 13
+  },
+  "train-dn3-low-01-i02": {
+   "a": 15,
+   "b": 15,
+   "common": 15
+  },
+  "train-dn3-low-01-i03": {
+   "a": 1,
+   "b": 1,
+   "common": 1
+  },
+  "train-dn3-low-01-i04": {
+   "a": 10,
+   "b": 10,
+   "common": 9
+  },
+  "train-dn3-low-01-i05": {
+   "a": 3,
+   "b": 3,
+   "common": 3
+  },
+  "train-dn3-low-01-i06": {
+   "a": 1,
+   "b": 1,
+   "common": 1
+  },
+  "train-dn3-low-01-i07": {
+   "a": 2,
+   "b": 2,
+   "common": 2
+  },
+  "train-dn3-low-01-i08": {
+   "a": 1,
+   "b": 1,
+   "common": 1
+  },
+  "train-dn3-low-01-i09": {
+   "a": 1,
+   "b": 1,
+   "common": 1
+  }
+ },
+ "incident_starts_identical": true
+}

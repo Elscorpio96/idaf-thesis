@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import defaultdict
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from summarize_run import jl
@@ -30,7 +31,7 @@ def load(d: Path) -> dict:
 def seqs(ops: list[dict]) -> dict[str, list]:
     s = defaultdict(list)
     for o in ops:
-        if o.get("user", "").startswith("u") and o["op"] not in ("workload_end",):
+        if (o.get("user") or "").startswith("u") and o["op"] not in ("workload_end",):
             s[o["user"]].append((o["op"], o.get("path")))
     return s
 
@@ -49,7 +50,12 @@ def main():
         # a user's op choice is seeded; a path can differ after the injector deletes a file the
         # user would have picked, so op and path are reported separately
         users[u] = {"n_a": len(x), "n_b": len(y), "same_op_prefix": next((i for i in range(n) if x[i][0] != y[i][0]), n),
-                    "same_op_and_path_prefix": next((i for i in range(n) if x[i] != y[i]), n)}
+                    "same_op_and_path_prefix": next((i for i in range(n) if x[i] != y[i]), n),
+                    # entries that line up after the two sequences are aligned (an operation that logs
+                    # nothing in one run, e.g. no file left to pick, or a skipped second step after a
+                    # failed read, shifts the prefix but not the rest)
+                    "aligned_matching_entries": sum(m.size for m in SequenceMatcher(None, x[:n], y[:n], autojunk=False).get_matching_blocks()),
+                    "compared": n}
     out["users"] = users
     inc = defaultdict(lambda: [set(), set()])
     for k, run in enumerate((a, b)):
