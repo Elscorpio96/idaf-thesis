@@ -87,6 +87,7 @@ class FakeCluster:
 
     def start(self, node):
         self.calls.append(("start", node))
+        return None
 
     def running(self, node):
         return True

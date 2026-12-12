@@ -267,11 +267,26 @@ class Injector:
                 delete(d, True, [f for f in own if f.path.startswith(d + "/")])
 
     # --- block-file actions (bypass the HDFS API) -------------------------------------------
-    def _replicas_on(self, node: str, rng: random.Random, k: int) -> list[tuple[dict, FileBlocks]]:
+    def _replicas_on(self, node: str, rng: random.Random) -> list[tuple[dict, FileBlocks]]:
+        """All replicas on `node` in a seeded random order. Callers take them in order and skip
+        any whose file has gone (the block was rewritten or deleted since the fsck)."""
         _, cand = self._files_on(node)
         reps = [(b, f) for f in cand for b in f.blocks if node in b["nodes"] and b["len"] > 0]
         reps.sort(key=lambda x: x[0]["block_id"])
-        return rng.sample(reps, min(k, len(reps)))
+        rng.shuffle(reps)
+        return reps
+
+    def _take(self, iid: str, node: str, reps: list, max_skips: int = 50):
+        """Next replica from `reps` whose file exists on `node`: (block, file, path) or None."""
+        skips = 0
+        while reps and skips <= max_skips:
+            b, f = reps.pop(0)
+            p = self.cl.block_file(node, b["block_id"])
+            if p:
+                return b, f, p
+            skips += 1
+            self.actions.emit("skip", incident_id=iid, reason="replica file not found", block_id=b["block_id"], node=node)
+        return None
 
     def _tamper(self, inc: dict, rng: random.Random, node: str, intensity: str) -> None:
         """Silent tampering on a healthy disk. pattern "bitflip" (default, methodology H2: the same
@@ -281,11 +296,12 @@ class Injector:
         iid = inc["incident_id"]
         tc = self.icfg["tampering"]
         k = tc["many_blocks"] if intensity == "many_blocks" else 1
-        for b, f in self._replicas_on(node, rng, k):
-            p = self.cl.block_file(node, b["block_id"])
-            if not p:
-                self.actions.emit("skip", incident_id=iid, reason="replica file not found", block_id=b["block_id"], node=node)
-                continue
+        reps = self._replicas_on(node, rng)
+        for _ in range(k):
+            got = self._take(iid, node, reps)
+            if got is None:
+                break
+            b, f, p = got
             if tc.get("pattern", "bitflip") == "bitflip":
                 n = 1 if intensity == "1_byte" else tc["bits_per_replica"]
                 edits = [{"offset": rng.randrange(b["len"]), "xor": 1 << rng.randrange(8)} for _ in range(n)]
@@ -306,21 +322,20 @@ class Injector:
         """Accidental corruption: a few bit flips per replica, spread over the incident window."""
         iid = inc["incident_id"]
         c = self.icfg["corruption"][level]
-        reps = self._replicas_on(node, rng, c["replicas"])
+        reps = self._replicas_on(node, rng)
 
-        def flip(item):
-            b, f = item
-            p = self.cl.block_file(node, b["block_id"])
-            if not p:
-                self.actions.emit("skip", incident_id=iid, reason="replica file not found", block_id=b["block_id"], node=node)
+        def flip(_k):
+            got = self._take(iid, node, reps)
+            if got is None:
                 return
+            b, f, p = got
             edits = [{"offset": rng.randrange(b["len"]), "xor": 1 << rng.randrange(8)} for _ in range(c["bits_per_replica"])]
             out = self.cl.edit_replica(node, p, edits)
             self.actions.emit("bitflip", incident_id=iid, node=node, block_id=b["block_id"], file=p, result=out)
             self.labels.emit("block_corrupted", incident_id=iid, block_id=b["block_id"], node=node, path=f.path,
                              cls="accidental", bits=len(edits))
 
-        self._paced(inc, reps, flip, frac=0.9)
+        self._paced(inc, list(range(c["replicas"])), flip, frac=0.9)
 
     def _do_accidental_corruption(self, inc, rng):
         self._corrupt(inc, rng, inc["targets"][0], inc["intensity"])
@@ -334,7 +349,9 @@ class Injector:
             self.labels.emit("node_down", incident_id=iid, node=n, cause=f"node_failure:{sig.lower()}", cls="availability")
         self.sleep_until(inc["end_s"])
         for n in inc["targets"]:
-            self.cl.start(n)
+            changed = self.cl.start(n)
+            if changed:
+                self.actions.emit("ip_changed", incident_id=iid, node=n, new_ip=changed)
             self.labels.emit("node_up", incident_id=iid, node=n, cls="availability")
 
     def _stress_level(self, inc: dict, node: str, frac: float, until_s: float, disk_mb: int = 0) -> None:
@@ -370,7 +387,9 @@ class Injector:
         self.cl.disk_unfill(node)
         self.labels.emit("fault_level", incident_id=inc["incident_id"], node=node, kind="resource", mem_target_frac=0)
         for n in down:
-            self.cl.start(n)
+            changed = self.cl.start(n)
+            if changed:
+                self.actions.emit("ip_changed", incident_id=inc["incident_id"], node=n, new_ip=changed)
             self.labels.emit("node_up", incident_id=inc["incident_id"], node=n, cls="availability")
 
     def _pre_resource_exhaustion(self, inc, rng):

@@ -165,8 +165,18 @@ print(json.dumps({"size": st.st_size, "edits": out}))
         else:
             sh(["docker", "stop", "-t", "20", self.c(node)], check=False)
 
-    def start(self, node: str) -> None:
+    def start(self, node: str) -> str | None:
+        """Start a stopped DataNode. Returns its new IP if Docker gave it a different one (it should
+        not: gen_compose.py pins every address); the IP map is updated either way."""
         sh(["docker", "start", self.c(node)], check=False)
+        ip = sh(["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
+                 self.c(node)], check=False).strip()
+        old = [k for k, v in self._ips.items() if v == node]
+        if ip and old and old[0] != ip:
+            del self._ips[old[0]]
+            self._ips[ip] = node
+            return ip
+        return None
 
     def netem_supported(self, node: str) -> bool:
         """True if the kernel has sch_netem (tc netem). Some kernels (for example the cloud sandbox

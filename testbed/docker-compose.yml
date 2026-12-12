@@ -8,7 +8,7 @@ services:
     env_file: [./hadoop.env]
     mem_limit: 1536m
     cpus: 1.0
-    networks: [idaf]
+    networks: {idaf: {ipv4_address: "172.30.0.2"}}
     environment:
       ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
     ports: ["9870:9870"]
@@ -22,7 +22,7 @@ services:
     env_file: [./hadoop.env]
     mem_limit: 1024m
     cpus: 1.0
-    networks: [idaf]
+    networks: {idaf: {ipv4_address: "172.30.0.11"}}
     cap_add: [NET_ADMIN]
     volumes:
       - ./logs/dn1:/opt/hadoop/logs
@@ -34,7 +34,7 @@ services:
     env_file: [./hadoop.env]
     mem_limit: 1024m
     cpus: 1.0
-    networks: [idaf]
+    networks: {idaf: {ipv4_address: "172.30.0.12"}}
     cap_add: [NET_ADMIN]
     volumes:
       - ./logs/dn2:/opt/hadoop/logs
@@ -46,7 +46,7 @@ services:
     env_file: [./hadoop.env]
     mem_limit: 1024m
     cpus: 1.0
-    networks: [idaf]
+    networks: {idaf: {ipv4_address: "172.30.0.13"}}
     cap_add: [NET_ADMIN]
     volumes:
       - ./logs/dn3:/opt/hadoop/logs
@@ -58,7 +58,7 @@ services:
     env_file: [./hadoop.env]
     mem_limit: 1536m
     cpus: 1.0
-    networks: [idaf]
+    networks: {idaf: {ipv4_address: "172.30.0.50"}}
     volumes:
       - ./workload:/opt/idaf/workload:ro
       - ./injector:/opt/idaf/injector:ro
@@ -70,7 +70,7 @@ services:
     env_file: [./hadoop.env]
     mem_limit: 1536m
     cpus: 1.0
-    networks: [idaf]
+    networks: {idaf: {ipv4_address: "172.30.0.51"}}
     volumes:
       - ./workload:/opt/idaf/workload:ro
       - ./injector:/opt/idaf/injector:ro
@@ -78,3 +78,6 @@ networks:
   idaf:
     name: idaf
     internal: false
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

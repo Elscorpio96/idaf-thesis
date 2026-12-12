@@ -411,6 +411,15 @@ def check_integrity(r: Run) -> dict:
     # API overwrite: old block ids gone from scans, i.e. the hash check sees a removal, not a bad hash
     ow = [e for e in r.labels if e["event"] == "block_overwritten"]
     out["overwritten_replicas"] = len(ow)
+    # how long until the scanner sees a replica again (bounds how soon the hash check can notice damage)
+    seen = defaultdict(list)
+    for x in r.tele.get("replica", []):
+        seen[(x["node"], x["block_id"])].append(x["t_s"])
+    gaps = [b - a for v in seen.values() for a, b in zip(v, v[1:])]
+    out["scan_revisit_interval_s"] = pct(np.array(gaps))
+    late = [e for e in r.labels if e["event"] in ("block_tampered", "block_corrupted")
+            and e["t_s"] > r.plan["run_length_s"] * r.scale - (np.percentile(gaps, 95) if gaps else 0)]
+    out["damaged_within_one_revisit_of_run_end"] = len(late)
     return out
 
 
