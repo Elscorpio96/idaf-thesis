@@ -60,6 +60,7 @@ class Injector:
         self.su = cfg["cluster"]["superuser"]
         self.t0, self.scale = t0, time_scale
         run_dir.mkdir(parents=True, exist_ok=True)
+        self.run_dir = run_dir
         self.labels = JsonlLog(run_dir / "label_log.jsonl", t0)
         self.actions = JsonlLog(run_dir / "injector_actions.jsonl", t0)
         self.errors: list[str] = []
@@ -118,11 +119,20 @@ class Injector:
     def _files_on(self, node: str | None, under: str = "/data") -> tuple[dict[str, FileBlocks], list[FileBlocks]]:
         """User data files (not scratch output) and those with at least one replica on `node`."""
         _, files = self.cl.fsck(under)
+        self._snapshot(files)
         files = {p: f for p, f in files.items() if p.startswith("/data/u") and f.blocks}
         on = [f for f in files.values() if node is None or any(node in b["nodes"] for b in f.blocks)]
         # prefer the users' datasets (project and binary directories) over workload scratch output
         ds = [f for f in on if "/p" in f.path or "/bin/" in f.path]
         return files, sorted(ds or on or files.values(), key=lambda f: f.path)
+
+    def _snapshot(self, files: dict) -> None:
+        """Keep every block map the injector sees, so blocks created after t0 can be labelled."""
+        d = self.run_dir / "block_maps"
+        d.mkdir(exist_ok=True)
+        t = round(time.time() - self.t0, 1)
+        with open(d / f"injector_{t:09.1f}.json", "w") as f:
+            json.dump({b["block_id"]: b["nodes"] for fb in files.values() for b in fb.blocks}, f)
 
     def _emit_blocks(self, iid: str, event: str, fb: FileBlocks, cls: str, t_wall: float,
                      only: set | None = None) -> None:
@@ -193,6 +203,7 @@ class Injector:
         res = self._agent(iid, [{"op": "insert_rows", "path": f.path, "user": user, "frac": frac,
                                  "seed": rng.randrange(2**31)} for f in targets])
         _, after = self.cl.fsck(d)
+        self._snapshot(after)
         for f, r in zip(targets, res):
             if not r["ok"] or f.path not in after:
                 continue
@@ -263,23 +274,30 @@ class Injector:
         return rng.sample(reps, min(k, len(reps)))
 
     def _tamper(self, inc: dict, rng: random.Random, node: str, intensity: str) -> None:
+        """Silent tampering on a healthy disk. pattern "bitflip" (default, methodology H2: the same
+        byte-level pattern as accidental corruption): 1_byte = 1 bit flip in 1 replica, 1_block = 8
+        flips in 1 replica, many_blocks = 8 flips in each of 10 replicas. pattern "region": a
+        contiguous region of `region_bytes` replaced instead (kept for an ablation)."""
         iid = inc["incident_id"]
-        k = self.icfg["tampering"]["many_blocks"] if intensity == "many_blocks" else 1
-        region = self.icfg["tampering"]["region_bytes"]
+        tc = self.icfg["tampering"]
+        k = tc["many_blocks"] if intensity == "many_blocks" else 1
         for b, f in self._replicas_on(node, rng, k):
             p = self.cl.block_file(node, b["block_id"])
             if not p:
                 self.actions.emit("skip", incident_id=iid, reason="replica file not found", block_id=b["block_id"], node=node)
                 continue
-            if intensity == "1_byte":
-                edits = [{"offset": rng.randrange(b["len"]), "xor": rng.randrange(1, 256)}]
+            if tc.get("pattern", "bitflip") == "bitflip":
+                n = 1 if intensity == "1_byte" else tc["bits_per_replica"]
+                edits = [{"offset": rng.randrange(b["len"]), "xor": 1 << rng.randrange(8)} for _ in range(n)]
             else:
+                region = tc["region_bytes"]
                 edits = [{"offset": rng.randrange(max(1, b["len"] - region)), "data_hex": rng.randbytes(region).hex()}]
             out = self.cl.edit_replica(node, p, edits)
             t = time.time()
             self.actions.emit("tamper", incident_id=iid, node=node, block_id=b["block_id"], file=p, result=out)
             self.labels.emit("block_tampered", t_wall=t, incident_id=iid, block_id=b["block_id"], node=node,
-                             path=f.path, cls="malicious", bytes_changed=sum(e.get("n", 1) for e in out["edits"]))
+                             path=f.path, cls="malicious", bits=sum(1 for e in edits if "xor" in e),
+                             bytes_changed=sum(e.get("n", 1) for e in out["edits"]))
 
     def _do_silent_tampering(self, inc, rng):
         self._tamper(inc, rng, inc["targets"][0], inc["intensity"])

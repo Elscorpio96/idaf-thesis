@@ -65,3 +65,16 @@ def test_block_window_labels():
     w = window_incident_labels(log, 7200)
     assert w.loc[w.window_start_s == 600, "label"].item() == "malicious:tampering"
     assert w.loc[w.window_start_s == 1200, "label"].item() == "benign:normal"
+
+
+def test_gradual_node_failure_drive_fails_when_node_stops():
+    """The emulated drive's failure day falls at the node-failure start (fix of 2026-12-12)."""
+    cfg = load_config()
+    n = 0
+    for p in run_matrix(cfg):
+        for i in p.incidents:
+            if i["scenario"] == "node_failure" and i["mode"] == "gradual":
+                assert p.emulator[i["targets"][0]]["replay_end_s"] == i["start_s"]
+                assert p.emulator[i["targets"][0]]["role"] == "failing"
+                n += 1
+    assert n > 0

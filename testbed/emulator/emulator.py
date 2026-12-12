@@ -9,6 +9,9 @@ train the disk model):
   that failed; role "healthy": a drive that survived to the end of the test period.
 - the drive is the plan's `trajectory_rank` modulo the number of pool drives of that class,
   sorted by serial number, so the seeded plan fixes it; two nodes never get the same drive.
+- the pool is split 60/20/20 by a seeded hash of the serial number, and train, validation and
+  test runs (H3 replays and scalability runs count as test) only draw from their own part, so no
+  drive's history is replayed in two sets.
 - time: one Backblaze day per `minutes_per_day` testbed minutes (1 in the frozen plan). Day 0, the
   drive's last day (failure day for a failed drive), falls at the node's `replay_end_s`; earlier
   times map to earlier days, clipped to the pool's first available day (90 days before the end).
@@ -18,6 +21,7 @@ train the disk model):
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import threading
 import time
@@ -31,8 +35,24 @@ def load_pool(path: Path) -> pd.DataFrame:
     return df.sort_values(["serial_number", "day_offset"], kind="stable").reset_index(drop=True)
 
 
-def assign_drives(plan: dict, pool: pd.DataFrame) -> dict[str, str]:
-    """{node: serial_number}, deterministic from the plan."""
+# Which pool partition each run purpose draws from (added 2026-12-12 after the leakage check found
+# 4 drives replayed in both training and test runs). H3 replays and scalability runs are test runs.
+PURPOSE_PARTITION = {"train": "train", "val": "val", "test": "test", "h3_replay": "test",
+                     "scalability": "test", "pilot": "train"}
+
+
+def pool_partition(serial: str, salt: int) -> str:
+    """Seeded split of the pool's drives: 60% train, 20% val, 20% test, by hash of serial + salt."""
+    k = int(hashlib.sha256(f"{serial}|{salt}".encode()).hexdigest(), 16) % 10
+    return "train" if k < 6 else ("val" if k < 8 else "test")
+
+
+def assign_drives(plan: dict, pool: pd.DataFrame, salt: int | None = None) -> dict[str, str]:
+    """{node: serial_number}, deterministic from the plan. With a salt, a run only draws drives from
+    its purpose's partition of the pool, so no drive is replayed in runs of two different sets."""
+    if salt is not None:
+        part = PURPOSE_PARTITION.get(plan.get("purpose"), "train")
+        pool = pool[[pool_partition(s, salt) == part for s in pool.serial_number]]
     serials = {f: sorted(pool.loc[pool.failed == f, "serial_number"].unique()) for f in (0, 1)}
     used: set[str] = set()
     out = {}
@@ -68,12 +88,12 @@ def day_at(plan_s: float, replay_end_s: float, minutes_per_day: float, first_day
 
 class DiskHealthEmulator(threading.Thread):
     def __init__(self, plan: dict, pool_path: Path, bus, t0: float, time_scale: float = 1.0,
-                 is_running=None):
+                 is_running=None, partition_salt: int | None = None):
         super().__init__(name="emulator", daemon=True)
         self.plan, self.bus, self.t0, self.scale = plan, bus, t0, time_scale
         self.is_running = is_running or (lambda node: True)
         pool = load_pool(pool_path)
-        self.drives = assign_drives(plan, pool)
+        self.drives = assign_drives(plan, pool, partition_salt)
         self.traj = {n: trajectory(pool, s) for n, s in self.drives.items()}
         self.smart_cols = [c for c in pool.columns if c.startswith("smart_")]
         self.stop_ev = threading.Event()

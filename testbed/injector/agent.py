@@ -40,13 +40,18 @@ def keystream_xor(data: bytes, key: bytes) -> bytes:
 
 
 def modify_csv(data: bytes, frac: float, rng: random.Random) -> tuple[bytes, int]:
+    """Rows that do not parse (for example a file an earlier incident encrypted) are left alone."""
     lines = data.split(b"\n")
     n = 0
     for i in range(len(lines)):
         parts = lines[i].split(b",")
         if len(parts) == 5 and rng.random() < frac:
+            try:
+                amount = float(parts[3])
+            except ValueError:
+                continue
             # inflate amounts and redirect to an attacker-controlled account
-            parts[3] = f"{float(parts[3]) * rng.uniform(5, 50):.2f}".encode()
+            parts[3] = f"{amount * rng.uniform(5, 50):.2f}".encode()
             parts[2] = parts[2].split(b"-")[0] + b"-acc999"
             lines[i] = b",".join(parts)
             n += 1
@@ -79,10 +84,11 @@ def run(actions: list[dict]) -> list[dict]:
             if a["op"] == "overwrite_modify":
                 data = h.open(a["path"])
                 rng = random.Random(a.get("seed", 0))
+                n = 0
                 if a["path"].endswith(".csv"):
                     new, n = modify_csv(data, a["row_change_frac"], rng)
                     r["rows_changed"] = n
-                else:
+                if n == 0:       # binary file, or no parseable rows left: change a 4 KiB region
                     off = rng.randrange(max(1, len(data) - 4096))
                     new = data[:off] + rng.randbytes(4096) + data[off + 4096:]
                     r["bytes_changed"] = 4096

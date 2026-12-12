@@ -163,7 +163,10 @@ def make_schedule(run_id: str, purpose: str, n_datanodes: int, workload: str, sl
             if mode == "gradual":
                 pre = (starts[idx] - pre_min[idx]) * 60
                 if s == "node_failure":
-                    failing_nodes[first] = min(failing_nodes.get(first, end), end)
+                    # the drive's last day (failure) coincides with the node going down; before the
+                    # 2026-12-12 fix this was the incident end, so the final emulated days fell while
+                    # the node was already down and were never observed
+                    failing_nodes[first] = min(failing_nodes.get(first, start), start)
         incidents.append(Incident(f"{run_id}-i{k + 1:02d}", s, sc.label, sc.family, intens[idx], start, end,
                                   tg, sec, mode, pre))
 

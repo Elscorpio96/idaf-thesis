@@ -12,6 +12,8 @@ data/idaf_tb/runs/<run_id>/:
   plan.json, run_config.json, run_meta.json   inputs, seed, t0, versions, time scale
   inventory.json                              seeded files per user
   block_map_start.json / block_map_end.json   {block_id: [nodes]} from hdfs fsck
+  block_maps/, block_map_union.json           periodic and injector fsck snapshots; union of all
+                                              maps (every block that existed during the run, for labels)
   fsck_start.txt / fsck_end.txt               raw fsck output
   workload_oplog.jsonl                        every workload operation (user, op, path, bytes, latency, ok)
   label_log.jsonl                             ground truth (schema in idaf_data/idaf_tb/labels.py)
@@ -31,6 +33,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -153,7 +156,8 @@ def main():
     col.start()
     emu = None
     if pool is not None:
-        emu = DiskHealthEmulator(plan, pool, bus, t0, a.time_scale, is_running=cl.running)
+        emu = DiskHealthEmulator(plan, pool, bus, t0, a.time_scale, is_running=cl.running,
+                                 partition_salt=cfg["emulator"]["partition_salt"])
         meta["emulator"] = emu.assignment()
         (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
         emu.start()
@@ -161,6 +165,16 @@ def main():
     dexec("idaf-client", ["python3", "/opt/idaf/workload/generator.py", "run", "--config",
                           "/opt/idaf/run/run_config.json"], detach=True)
     print(f"[run] t0 {meta['t0_utc']}, {duration:.0f} s, {len(plan['incidents'])} incidents", flush=True)
+    snap_stop = threading.Event()
+
+    def snapshots():   # periodic block maps, so blocks created during the run can be labelled
+        (run_dir / "block_maps").mkdir(exist_ok=True)
+        while not snap_stop.wait(cfg["cluster"]["block_map_every_s"] * max(a.time_scale, 0.05)):
+            _, fs = cl.fsck("/")
+            (run_dir / "block_maps" / f"periodic_{time.time() - t0:09.1f}.json").write_text(json.dumps(block_map(fs)))
+
+    snap = threading.Thread(target=snapshots, daemon=True)
+    snap.start()
     inj = Injector(plan, cfg, cl, run_dir, t0, a.time_scale)
     inj.run()
     while time.time() < t0 + duration:
@@ -171,6 +185,7 @@ def main():
             break
         time.sleep(2)
 
+    snap_stop.set()
     if emu is not None:
         emu.stop()
     col.stop()
@@ -182,6 +197,13 @@ def main():
     text, files = cl.fsck("/")
     (run_dir / "fsck_end.txt").write_text(text)
     (run_dir / "block_map_end.json").write_text(json.dumps(block_map(files), indent=0))
+    union: dict[str, list] = {}
+    for p in [run_dir / "block_map_start.json", *sorted((run_dir / "block_maps").glob("*.json")),
+              run_dir / "block_map_end.json"]:
+        for b, nodes in json.load(open(p)).items():
+            union.setdefault(b, [])
+            union[b] += [n for n in nodes if n not in union[b]]
+    (run_dir / "block_map_union.json").write_text(json.dumps(union, indent=0))
     if kafka:
         from confluent_kafka.admin import AdminClient
         topics = AdminClient({"bootstrap.servers": kafka}).list_topics(timeout=10).topics

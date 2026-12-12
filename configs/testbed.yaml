@@ -9,6 +9,7 @@ cluster:
   data_dir: /tmp/hadoop-hadoop/dfs/data
   startup_timeout_s: 240
   min_live_datanodes_wait_s: 180
+  block_map_every_s: 600            # periodic fsck block maps during a run (wall seconds at time scale 1)
 
 workload:
   # Simulated users. low = 5 users, high = 10 users (methodology: 5 to 10 simulated users).
@@ -58,7 +59,9 @@ injector:
     row_change_frac: 0.05           # share of rows whose values are altered in an overwritten CSV
     bulk_files: 30
   tampering:
-    region_bytes: 65536             # contiguous bytes replaced in one block replica (1_block, many_blocks)
+    pattern: bitflip                # methodology H2: same bit-flip pattern as accidental corruption (changed 2026-12-12)
+    bits_per_replica: 8             # 1_block and many_blocks; 1_byte flips 1 bit
+    region_bytes: 65536             # only for pattern: region (contiguous bytes replaced; ablation)
     many_blocks: 10
   insertion:
     pct: {0.1pct: 0.001, 1pct: 0.01, 10pct: 0.10}
@@ -86,6 +89,7 @@ injector:
 
 emulator:
   pool: data/processed/backblaze/emulator_pool.parquet   # built by scripts/prepare_data.py backblaze
+  partition_salt: 20261210          # pool split 60/20/20 by hash(serial, salt); train/val/test runs use only their part
 
 collectors:
   kafka_bootstrap: localhost:9092   # broker from gen_compose.py --kafka; set to null to keep only the JSONL copies

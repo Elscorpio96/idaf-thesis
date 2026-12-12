@@ -198,10 +198,13 @@ class Collectors:
     def metrics(self) -> None:
         every = self.cfg["collectors"]["metrics_every_s"]
         containers = ["namenode", *self.cl.nodes]
+        extra = ["client", "attacker", "kafka"]   # testbed services, monitored for the memory budget
         while not self.stop_ev.is_set():
             t = time.time()
-            for n in containers:
+            for n in containers + extra:
                 s = docker_stats(f"idaf-{n}")
+                if s is None and n in extra:
+                    continue
                 self.bus.publish("metrics", {"node": n, "source": "docker", "up": s is not None and self.cl.running(n),
                                              **(s or {})})
             beans = jmx(f"http://{self.nn_ip}:9870/jmx?qry=Hadoop:service=NameNode,name=FSNamesystem*")
