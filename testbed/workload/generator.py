@@ -134,7 +134,8 @@ def seed(cfg: dict) -> dict:
         for b in range(sd["binary_files_per_user"]):
             path = f"{home}/bin/blob_{b}.bin"
             size = int(rng.randint(*sd["binary_mb"]) * scale * 1024 * 1024)
-            blob = random.Random(rng.random()).randbytes(size)       # fixed content, so a retry writes the same bytes
+            brng = random.Random(rng.random())                         # fixed content, so a retry writes the same bytes
+            blob = b"".join(brng.randbytes(min(CHUNK, size - i)) for i in range(0, size, CHUNK))
             retry(lambda: put_bytes(h, path, blob, u))
             files.append(path)
         inv["files"][u] = files
