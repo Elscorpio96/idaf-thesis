@@ -8,7 +8,25 @@ logs of a real run; the outputs are in this folder (`validate_*.json`, `compare_
 **This report is about infrastructure. Nothing here is evidence of research performance.** No
 detector, predictor or fusion model exists yet; H1 to H4 are untested.
 
-## Verdict
+## Verdict (updated 13 December 2026, after the third pilot)
+
+**PR 1 is ready for the supervisor's approval to merge, as testbed infrastructure.** The third
+real-time pilot (pilot-dn5-high-02, commit 70f6933) passed 9 of 9 scenario checks with 0 injector
+errors, including the masked-corruption compound (never run in real time before), a node restart
+(fixed IPs: 0 IP changes) and high corruption (10 of 10 replicas, twice). Kafka matched the JSONL
+files exactly (1,385,138 records) and the emulator had 0 mismatches.
+
+One condition: open issue 1 (labels of a damaged replica do not end when the replica stops
+existing) must be fixed before step 10 builds the IDAF-TB dataset. Pilot 3 showed it affects 7 of
+21 damaged replicas in a 5-DataNode high-workload run: HDFS found 6 on a client read and dropped
+them before the scanner came back, and a user overwrote the 7th. It does not affect the testbed's
+execution, so it can go in a follow-up PR on a separate branch.
+
+The gradual node-failure drive-timing fix has passed only on compressed runs and a unit test: the
+plan generator pairs the masked-corruption compound with a sudden node failure, so one plan cannot
+hold both.
+
+### Verdict of 12 December (kept for the record)
 
 **PR 1 is not ready to merge yet.** The tooling works end to end and pilot 2 passed every check,
 but four fixes made after pilot 1 have only been verified on compressed (time-scale 0.05) runs, not
@@ -16,6 +34,23 @@ on a real-time run, and two issues are still open (labels for damaged blocks a u
 memory check without IDAF services). Recommended path: one more real-time pilot on the current
 commit (5 DataNodes, a plan with a gradual node failure and the masked-corruption compound), then
 merge if it passes. Estimated 2.5 hours of machine time.
+
+## Third pilot (13 December 2026)
+
+pilot-dn5-high-02: real time, 5 DataNodes, high workload, commit 70f6933, t0 18:02:51Z.
+
+| Check | Result |
+|---|---|
+| Scenario checks | 9 of 9 (accidental_corruption high 10/10; silent_tampering; mass_deletion; malicious_insertion; network_fault gradual 20 %; node_failure sudden, 34/34 metric samples down; compound_fault_masked_corruption 10/10 corrupted; unauthorized_overwrite bulk; ransomware_rewrite burst) |
+| Injector | 0 errors; 0 IP changes on restart; 3 replicas already removed by the workload were skipped and replaced by others |
+| Labels | 231/231 damage events inside their windows; 0 of 90 damaged blocks missing from the block map |
+| Emulator | 594 records, 0 value, day, drive or role mismatches |
+| Timing | workload op vs audit median -1 ms (14,971 ops); incident starts 0 s late, ends at most 0.23 s |
+| Kafka | audit 98,130, dnlog 1,141,050, metrics 10,757, replica 134,607, smart 594: 0 missing, 0 extra |
+| Integrity | 14 of 21 damaged replicas seen differing from peers; 7 not seen again (6 reported bad by HDFS on read soon after the damage, 1 overwritten by user u10 67 s later); 201 of 201 removed replicas gone; HDFS reported 19 of 21 on read, 0 false reports |
+| Scanner revisit | median 270 s, max 840 s |
+| Workload | 47,756 operations, 266 failed (0.6 %) |
+| Host memory | peak 3.54 GiB used of 15.7 GiB (no IDAF services); Kafka container peaked at 0.88 of its 1.0 GiB limit (RSS 0.52 GiB) |
 
 ## Runs used
 
@@ -185,10 +220,10 @@ Failed during validation and fixed (verified on compressed runs unless noted):
 
 Open:
 
-1. Labels of a damaged block do not end when a user later deletes or overwrites it (point 2).
+1. Labels of a damaged replica do not end when it stops existing: a user overwrites or deletes the file, or HDFS drops the replica after a read finds it bad (pilot 3: 7 of 21). Fix before step 10.
 2. Memory check incomplete: IDAF services are not built, so "5 DataNodes plus IDAF in 16 GB" is
    not yet shown. About 11 GiB is free for them.
-3. Fixes 1, 2 and 8 have not run in real time; compound_fault_masked_corruption has not run in real time.
+3. Fix 2 (gradual node-failure drive timing) has not run in real time; fixes 1 and 8 and compound_fault_masked_corruption passed in pilot 3.
 4. Compute metrics are sampled every 10 s, not 1 s; the methodology's 1 s sampling of IDAF
    services belongs to step 12. Compressed runs cannot check memory or node-down metrics for that reason.
 5. Network faults use iptables packet drops: this sandbox kernel has no `sch_netem`, so no delay

@@ -103,3 +103,56 @@ Memory (peak over the run):
 Host: 15.7 GiB total, peak used 4.48 GiB, lowest available 11.23 GiB (240 samples, every 30 s).
 
 
+## pilot-dn5-high-02
+
+- 5 DataNodes, workload `high`, time scale 1.0, t0 2026-12-13T18:02:51Z, git `70f6933581b3`
+- Seed data: 142 files, 2.18 GB
+- Incidents: 9 planned, 9 started, 9 ended, 0 overran; injector errors: 0
+- Workload: 47,756 operations, 266 failed (append:404 1, append:None 26, create:None 54, overwrite:None 13, read:404 1, read:None 100, read_shared:None 70, scan_job:None 1)
+- Telemetry records: audit 98,130, dnlog 1,141,050, metrics 10,757, replica 134,607, smart 594; Kafka topics ['idaf.audit', 'idaf.dnlog', 'idaf.metrics', 'idaf.replica', 'idaf.smart'], delivery errors 0
+- NameNode `reportBadBlocks` lines: 19
+
+Label check (replica hashes seen by the collectors against the label log):
+
+| Check | Count |
+|---|---|
+| damaged_replicas | 21 |
+| changed | 13 |
+| differs_from_peer | 14 |
+| unseen_after | 7 |
+| removed_replicas | 201 |
+| gone | 201 |
+| still_seen | 0 |
+
+Incidents:
+
+| Incident | Scenario | Intensity | Mode | Label events |
+|---|---|---|---|---|
+| i01 | accidental_corruption | high |  | block_corrupted 10 |
+| i02 | silent_tampering | 1_block |  | block_tampered 1 |
+| i03 | mass_deletion | slow |  | block_deleted 51, file_deleted 17 |
+| i04 | malicious_insertion | 10pct |  | block_inserted 9, records_inserted 3 |
+| i05 | network_fault | loss_20pct | gradual | fault_level 8, precursor_start 1 |
+| i06 | node_failure | one_node | sudden | node_down 1, node_up 1 |
+| i07 | compound_fault_masked_corruption | high |  | block_corrupted 10, block_overwritten 3, file_modified 1 |
+| i08 | unauthorized_overwrite | bulk |  | block_overwritten 105, file_modified 30 |
+| i09 | ransomware_rewrite | burst |  | block_overwritten 42, file_encrypted 14 |
+
+Memory (peak over the run):
+
+| Container | Peak usage (GiB) | Peak RSS (GiB) | Limit (GiB) |
+|---|---|---|---|
+| attacker | 0.00 | 0.00 | 1.50 |
+| client | 0.38 | 0.37 | 1.50 |
+| dn1 | 1.00 | 0.27 | 1.00 |
+| dn2 | 1.00 | 0.29 | 1.00 |
+| dn3 | 1.00 | 0.28 | 1.00 |
+| dn4 | 1.00 | 0.28 | 1.00 |
+| dn5 | 1.00 | 0.29 | 1.00 |
+| kafka | 0.88 | 0.52 | 1.00 |
+| namenode | 0.44 | 0.35 | 1.50 |
+| sum of per-container peaks (monitored containers) | 6.70 | | |
+
+Host: 15.7 GiB total, peak used 3.54 GiB, lowest available 12.17 GiB (240 samples, every 30 s).
+
+
