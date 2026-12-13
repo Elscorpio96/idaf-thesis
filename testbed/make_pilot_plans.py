@@ -15,7 +15,12 @@ from idaf_data.idaf_tb.schedule import check_plan, make_schedule, write_plans  #
 
 cfg = load_config()
 plans = [make_schedule("pilot-dn5-high-01", "pilot", 5, "high", 0, cfg["idaf_tb"], cfg["seed"]),
-         make_schedule("pilot-dn3-low-01", "pilot", 3, "low", 1, cfg["idaf_tb"], cfg["seed"])]
+         make_schedule("pilot-dn3-low-01", "pilot", 3, "low", 1, cfg["idaf_tb"], cfg["seed"]),
+         # third pilot (13 Dec, after the PR 1 validation): 5 DataNodes, the masked-corruption compound
+         # (never run in real time before), a sudden node failure (restart with fixed IPs) and high
+         # accidental corruption (lazy replica choice). The schedule pairs this compound with a sudden
+         # node failure, so a gradual node failure cannot be in the same plan.
+         make_schedule("pilot-dn5-high-02", "pilot", 5, "high", 2, cfg["idaf_tb"], cfg["seed"])]
 for p in plans:
     errs = check_plan(p, cfg["idaf_tb"])
     if errs:
