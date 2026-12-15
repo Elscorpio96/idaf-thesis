@@ -1,0 +1,133 @@
+{
+ "run_id": "train-dn5-low-06",
+ "time_scale": 0.1,
+ "workload_profile": "low",
+ "n_datanodes": 5,
+ "seed_files": 71,
+ "seed_bytes": 1268459257,
+ "incidents_planned": 9,
+ "incidents_started": 9,
+ "incidents_ended": 9,
+ "incidents_overran": 0,
+ "label_events": {
+  "incident_start": 9,
+  "file_deleted": 18,
+  "block_deleted": 54,
+  "incident_end": 9,
+  "records_inserted": 3,
+  "block_inserted": 9,
+  "block_tampered": 20,
+  "precursor_start": 1,
+  "fault_level": 12,
+  "block_corrupted": 1,
+  "file_modified": 1,
+  "block_overwritten": 45,
+  "file_encrypted": 14
+ },
+ "injector_errors": [],
+ "workload_ops": 616,
+ "workload_failed": {
+  "stat:404": 2,
+  "read:404": 12,
+  "append:404": 1
+ },
+ "workload_latency": {
+  "read": {
+   "n": 196,
+   "median_ms": 15.0
+  },
+  "create": {
+   "n": 69,
+   "median_ms": 27.4
+  },
+  "append": {
+   "n": 57,
+   "median_ms": 41.4
+  },
+  "overwrite": {
+   "n": 22,
+   "median_ms": 34.9
+  }
+ },
+ "namenode_reportBadBlocks_lines": 9,
+ "per_incident": {
+  "train-dn5-low-06-i01": {
+   "scenario": "mass_deletion",
+   "intensity": "slow",
+   "mode": null,
+   "events": {
+    "file_deleted": 18,
+    "block_deleted": 54
+   }
+  },
+  "train-dn5-low-06-i02": {
+   "scenario": "malicious_insertion",
+   "intensity": "10pct",
+   "mode": null,
+   "events": {
+    "records_inserted": 3,
+    "block_inserted": 9
+   }
+  },
+  "train-dn5-low-06-i03": {
+   "scenario": "silent_tampering",
+   "intensity": "many_blocks",
+   "mode": null,
+   "events": {
+    "block_tampered": 10
+   }
+  },
+  "train-dn5-low-06-i04": {
+   "scenario": "accidental_corruption",
+   "intensity": "low",
+   "mode": null,
+   "events": {
+    "block_corrupted": 1
+   }
+  },
+  "train-dn5-low-06-i05": {
+   "scenario": "compound_exhaustion_as_cover",
+   "intensity": "many_blocks",
+   "mode": null,
+   "events": {
+    "fault_level": 2,
+    "block_tampered": 10
+   }
+  },
+  "train-dn5-low-06-i06": {
+   "scenario": "unauthorized_overwrite",
+   "intensity": "single_file",
+   "mode": null,
+   "events": {
+    "file_modified": 1,
+    "block_overwritten": 3
+   }
+  },
+  "train-dn5-low-06-i07": {
+   "scenario": "resource_exhaustion",
+   "intensity": "100pct",
+   "mode": "gradual",
+   "events": {
+    "precursor_start": 1,
+    "fault_level": 8
+   }
+  },
+  "train-dn5-low-06-i08": {
+   "scenario": "network_fault",
+   "intensity": "loss_5pct",
+   "mode": "sudden",
+   "events": {
+    "fault_level": 2
+   }
+  },
+  "train-dn5-low-06-i09": {
+   "scenario": "ransomware_rewrite",
+   "intensity": "burst",
+   "mode": null,
+   "events": {
+    "file_encrypted": 14,
+    "block_overwritten": 42
+   }
+  }
+ }
+}

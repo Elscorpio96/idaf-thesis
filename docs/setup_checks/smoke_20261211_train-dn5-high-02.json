@@ -1,0 +1,135 @@
+{
+ "run_id": "train-dn5-high-02",
+ "time_scale": 0.1,
+ "workload_profile": "high",
+ "n_datanodes": 5,
+ "seed_files": 150,
+ "seed_bytes": 2067950175,
+ "incidents_planned": 9,
+ "incidents_started": 9,
+ "incidents_ended": 9,
+ "incidents_overran": 0,
+ "label_events": {
+  "incident_start": 9,
+  "file_modified": 30,
+  "block_overwritten": 135,
+  "incident_end": 9,
+  "file_deleted": 18,
+  "block_deleted": 57,
+  "records_inserted": 3,
+  "block_inserted": 9,
+  "precursor_start": 1,
+  "fault_level": 10,
+  "block_tampered": 11,
+  "file_encrypted": 13,
+  "block_corrupted": 2
+ },
+ "injector_errors": [
+  "RuntimeError('docker exec -u root idaf-dn3 tc ... failed (2): Error: Specified qdisc kind is unknown.')"
+ ],
+ "workload_ops": 4998,
+ "workload_failed": {
+  "append:403": 102,
+  "overwrite:403": 16,
+  "overwrite:None": 21,
+  "read:404": 13,
+  "append:404": 1
+ },
+ "workload_latency": {
+  "read": {
+   "n": 1625,
+   "median_ms": 11.9
+  },
+  "create": {
+   "n": 582,
+   "median_ms": 25.2
+  },
+  "append": {
+   "n": 400,
+   "median_ms": 40.5
+  },
+  "overwrite": {
+   "n": 180,
+   "median_ms": 27.3
+  }
+ },
+ "namenode_reportBadBlocks_lines": 7,
+ "per_incident": {
+  "train-dn5-high-02-i01": {
+   "scenario": "unauthorized_overwrite",
+   "intensity": "bulk",
+   "mode": null,
+   "events": {
+    "file_modified": 30,
+    "block_overwritten": 96
+   }
+  },
+  "train-dn5-high-02-i02": {
+   "scenario": "mass_deletion",
+   "intensity": "slow",
+   "mode": null,
+   "events": {
+    "file_deleted": 18,
+    "block_deleted": 57
+   }
+  },
+  "train-dn5-high-02-i03": {
+   "scenario": "malicious_insertion",
+   "intensity": "0.1pct",
+   "mode": null,
+   "events": {
+    "records_inserted": 3,
+    "block_inserted": 9
+   }
+  },
+  "train-dn5-high-02-i04": {
+   "scenario": "network_fault",
+   "intensity": "partition",
+   "mode": "sudden",
+   "events": {}
+  },
+  "train-dn5-high-02-i05": {
+   "scenario": "compound_exhaustion_as_cover",
+   "intensity": "many_blocks",
+   "mode": null,
+   "events": {
+    "fault_level": 2,
+    "block_tampered": 10
+   }
+  },
+  "train-dn5-high-02-i06": {
+   "scenario": "ransomware_rewrite",
+   "intensity": "burst",
+   "mode": null,
+   "events": {
+    "file_encrypted": 13,
+    "block_overwritten": 39
+   }
+  },
+  "train-dn5-high-02-i07": {
+   "scenario": "accidental_corruption",
+   "intensity": "low",
+   "mode": null,
+   "events": {
+    "block_corrupted": 2
+   }
+  },
+  "train-dn5-high-02-i08": {
+   "scenario": "resource_exhaustion",
+   "intensity": "95pct",
+   "mode": "gradual",
+   "events": {
+    "precursor_start": 1,
+    "fault_level": 8
+   }
+  },
+  "train-dn5-high-02-i09": {
+   "scenario": "silent_tampering",
+   "intensity": "1_block",
+   "mode": null,
+   "events": {
+    "block_tampered": 1
+   }
+  }
+ }
+}

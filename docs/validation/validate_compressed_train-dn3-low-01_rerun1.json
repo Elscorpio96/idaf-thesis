@@ -1,0 +1,383 @@
+{
+ "run_id": "train-dn3-low-01",
+ "time_scale": 0.05,
+ "attacker_ip": "172.30.0.51",
+ "attacker_container_ip_known": true,
+ "scenarios": {
+  "train-dn3-low-01-i01": {
+   "scenario": "ransomware_rewrite",
+   "intensity": "burst",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_encrypted_present": {
+     "pass": true,
+     "detail": 13
+    },
+    "file_encrypted_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "13/13"
+    },
+    "file_encrypted_write_in_audit": {
+     "pass": true,
+     "detail": "13/13"
+    },
+    "burst_inside_first_window": {
+     "pass": true,
+     "detail": "last 67.4s vs 66.6s"
+    }
+   }
+  },
+  "train-dn3-low-01-i02": {
+   "scenario": "mass_deletion",
+   "intensity": "slow",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_deleted_present": {
+     "pass": true,
+     "detail": 15
+    },
+    "file_deleted_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "15/15"
+    },
+    "files_deleted": {
+     "pass": true,
+     "detail": 15
+    },
+    "block_deleted_per_replica": {
+     "pass": true,
+     "detail": 45
+    },
+    "slow_at_most_config": {
+     "pass": true,
+     "detail": 15
+    }
+   }
+  },
+  "train-dn3-low-01-i03": {
+   "scenario": "unauthorized_overwrite",
+   "intensity": "single_file",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_modified_present": {
+     "pass": true,
+     "detail": 1
+    },
+    "file_modified_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "1/1"
+    },
+    "file_modified_write_in_audit": {
+     "pass": true,
+     "detail": "1/1"
+    },
+    "files_overwritten_in_range": {
+     "pass": true,
+     "detail": "1 (expected 1-1)"
+    },
+    "block_overwritten_per_replica": {
+     "pass": true,
+     "detail": 3
+    }
+   }
+  },
+  "train-dn3-low-01-i04": {
+   "scenario": "accidental_corruption",
+   "intensity": "high",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "corrupted_replica_count": {
+     "pass": true,
+     "detail": "10 (expected 10)"
+    },
+    "bits_per_replica": {
+     "pass": true
+    },
+    "on_degrading_node": {
+     "pass": true
+    },
+    "class_accidental": {
+     "pass": true
+    }
+   }
+  },
+  "train-dn3-low-01-i05": {
+   "scenario": "malicious_insertion",
+   "intensity": "0.1pct",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "records_inserted_present": {
+     "pass": true,
+     "detail": 3
+    },
+    "records_inserted_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "3/3"
+    },
+    "records_inserted_write_in_audit": {
+     "pass": true,
+     "detail": "3/3"
+    },
+    "rows_inserted_positive": {
+     "pass": true,
+     "detail": [
+      1,
+      1,
+      1
+     ]
+    },
+    "block_inserted_present": {
+     "pass": true,
+     "detail": 9
+    }
+   }
+  },
+  "train-dn3-low-01-i06": {
+   "scenario": "resource_exhaustion",
+   "intensity": "80pct",
+   "mode": "sudden",
+   "pass": false,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "fault_level_logged": {
+     "pass": true
+    },
+    "memory_reached_target": {
+     "pass": false,
+     "detail": "no metrics samples in window"
+    },
+    "node_died_during_pressure": {
+     "pass": true,
+     "detail": 0
+    }
+   }
+  },
+  "train-dn3-low-01-i07": {
+   "scenario": "node_failure",
+   "intensity": "two_nodes",
+   "mode": "gradual",
+   "pass": false,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "down_and_up_per_target": {
+     "pass": true
+    },
+    "dn2_down_in_metrics": {
+     "pass": false,
+     "detail": "0/0 samples down"
+    },
+    "dn3_down_in_metrics": {
+     "pass": false,
+     "detail": "0/0 samples down"
+    },
+    "smart_precursor_from_failed_drive": {
+     "pass": true,
+     "detail": 36
+    },
+    "smart_reaches_failure_day_when_node_stops": {
+     "pass": true,
+     "detail": "last day observed 0"
+    }
+   }
+  },
+  "train-dn3-low-01-i08": {
+   "scenario": "silent_tampering",
+   "intensity": "1_byte",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "tampered_replica_count": {
+     "pass": true,
+     "detail": "1 (expected 1)"
+    },
+    "bits_per_replica": {
+     "pass": true,
+     "detail": [
+      1
+     ]
+    },
+    "on_target_node": {
+     "pass": true
+    }
+   }
+  },
+  "train-dn3-low-01-i09": {
+   "scenario": "compound_attack_on_failing_node",
+   "intensity": "single_file",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_modified_present": {
+     "pass": true,
+     "detail": 1
+    },
+    "file_modified_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "1/1"
+    },
+    "file_modified_write_in_audit": {
+     "pass": true,
+     "detail": "1/1"
+    },
+    "files_overwritten_in_range": {
+     "pass": true,
+     "detail": "1 (expected 1-1)"
+    },
+    "block_overwritten_per_replica": {
+     "pass": true,
+     "detail": 3
+    }
+   }
+  }
+ },
+ "scenarios_passed": "7/9",
+ "labels": {
+  "windows": 121,
+  "windows_with_incident": 50,
+  "planned_incident_minutes": 48,
+  "damage_events": 110,
+  "damage_fields_complete": true,
+  "damage_events_inside_incident_window": "110/110",
+  "damaged_blocks": 42,
+  "damaged_blocks_not_in_start_map": 22,
+  "block_map_used": "union",
+  "damaged_blocks_not_in_block_map": 0,
+  "cls_counts": {
+   "malicious": 100,
+   "accidental": 10
+  },
+  "block_windows": 24805,
+  "block_windows_at_risk": 10401,
+  "at_risk_causes": {
+   "block_overwritten": 356,
+   "low_replicas": 9213,
+   "block_corrupted": 300,
+   "block_deleted": 450,
+   "block_inserted": 52,
+   "block_tampered": 30
+  },
+  "incidents_with_label_events": 9
+ },
+ "emulator": {
+  "records": 345,
+  "value_mismatch": 0,
+  "filled_records": 3,
+  "day_mismatch": 0,
+  "role_mismatch": 0,
+  "serial_mismatch": 0,
+  "records_while_container_down": 0,
+  "last_day_per_node": {
+   "dn1": -1,
+   "dn2": 0,
+   "dn3": -1
+  },
+  "drives": {
+   "dn1": [
+    "2CJR3U8N",
+    "WDC WUH721816ALE6L4",
+    "failing"
+   ],
+   "dn2": [
+    "8DJ10X4H",
+    "HGST HUH721212ALE604",
+    "failing"
+   ],
+   "dn3": [
+    "33Q0A0MMFVKG",
+    "TOSHIBA MG08ACA16TA",
+    "healthy"
+   ]
+  }
+ },
+ "timing": {
+  "file_deleted_vs_audit_delete_s": {
+   "p0": -0.049,
+   "p50": -0.001,
+   "p95": -0.001,
+   "p100": -0.001
+  },
+  "workload_op_end_vs_audit_s": {
+   "p0": -0.065,
+   "p50": -0.001,
+   "p95": -0.001,
+   "p100": -0.0
+  },
+  "workload_ops_matched": 325,
+  "audit_line_to_collector_s": {
+   "p0": 0.0,
+   "p50": 0.095,
+   "p95": 0.191,
+   "p100": 0.201
+  },
+  "daemon_line_to_collector_s": {
+   "p0": 0.0,
+   "p50": 0.001,
+   "p95": 0.002,
+   "p100": 0.036
+  },
+  "incident_start_minus_planned_s": {
+   "p0": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "p100": 0.0
+  },
+  "incident_end_minus_planned_s": {
+   "p0": 0.0,
+   "p50": 0.0,
+   "p95": 1.16,
+   "p100": 1.776
+  }
+ },
+ "kafka": {
+  "skipped": "no kafka dump"
+ },
+ "integrity": {
+  "damaged_replicas": 11,
+  "changed": 8,
+  "differs_from_peer": 11,
+  "unseen_after": 0,
+  "removed_replicas": 90,
+  "gone": 90,
+  "still_seen": 0,
+  "hdfs_reported_bad_on_read": "8/11",
+  "hdfs_reports_not_in_labels": 0,
+  "overwritten_replicas": 45,
+  "scan_revisit_interval_s": {
+   "p0": 29.706,
+   "p50": 29.998,
+   "p95": 60.002,
+   "p100": 60.004
+  },
+  "damaged_within_one_revisit_of_run_end": 1
+ }
+}

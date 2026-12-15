@@ -1,0 +1,34 @@
+{
+ "plans": 83,
+ "regenerated_identically": true,
+ "identical_to_plans_on_disk": "83/83",
+ "rule_violations": 0,
+ "run_ids_unique": true,
+ "seeds_unique_outside_replays": true,
+ "replays_only_of_test_plans": true,
+ "runs_per_set": {
+  "train": 24,
+  "val": 8,
+  "test": 51
+ },
+ "emulator_drive_overlap_without_partition": {
+  "train&val": 5,
+  "test&train": 5,
+  "test&val": 3
+ },
+ "emulator_drive_overlap_with_partition": {
+  "train&val": 0,
+  "test&train": 0,
+  "test&val": 0
+ },
+ "emulator_pool_partition": {
+  "train:healthy": 250,
+  "train:failed": 120,
+  "test:healthy": 72,
+  "val:healthy": 78,
+  "val:failed": 47,
+  "test:failed": 33
+ },
+ "pool_serials": 600,
+ "pool_serials_in_backblaze_train_or_val": 0
+}

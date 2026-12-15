@@ -5,7 +5,7 @@
 | Role in IDAF | The only dataset joining integrity threats and availability on one cluster; tests H1 to H4 (E3 to E6) |
 | Producer | This thesis. Docker Compose HDFS 3.x cluster on one machine: 1 NameNode, 3 or 5 DataNodes (7 for scalability), Kafka, IDAF services, injector, disk-health emulator |
 | Licence (planned) | Code and generated data released on Zenodo with a DOI at submission (licence to choose, for example CC BY 4.0 for data) |
-| Status | Run plans generated and checked. Testbed, injector and emulator are the next stage; no run has been executed, so no data or statistics exist yet. |
+| Status | Run plans generated and checked. Testbed, workload generator and injector built (11 December 2026) and checked only in time-compressed smoke runs; the disk-health emulator and collectors are next. No experiment run has been executed, so no data or statistics exist yet. |
 
 ## How the data is generated
 1. `python scripts/prepare_data.py idaf-tb-plans` writes 83 seeded plans. The seed fully
@@ -13,6 +13,8 @@
 2. A normal workload (5 to 10 simulated users, TestDFSIO and HiBench-style jobs, scripted reads and
    writes) runs for the whole run.
 3. The injector executes the plan's incidents and writes the label log (ground truth).
+   `python testbed/run_plan.py <plan.json>` does steps 2 and 3 on a fresh cluster; details and the
+   exact injection methods are in `testbed/README.md`, parameters in `configs/testbed.yaml`.
 4. Collectors record audit log, DataNode logs, node metrics, checksums, flows and emulated SMART,
    all on one host clock.
 

@@ -3,10 +3,14 @@
 Label log: JSON Lines written by the injector, one event per line, all times in seconds since run
 start on the single host clock:
   {"t_s": 1250.0, "event": "incident_start", "incident_id": "...", "scenario": "...", "label": "..."}
-  {"t_s": 1251.2, "event": "block_tampered" | "block_corrupted" | "block_deleted" | "block_inserted",
-   "incident_id": "...", "block_id": "blk_...", "node": "dn2"}
+  {"t_s": 1251.2, "event": "block_tampered" | "block_corrupted" | "block_overwritten" | "block_deleted"
+   | "block_inserted", "incident_id": "...", "block_id": "blk_...", "node": "dn2", "cls": "malicious"}
   {"t_s": 1300.0, "event": "node_down" | "node_up", "incident_id": "...", "node": "dn3"}
   {"t_s": 1500.0, "event": "incident_end", "incident_id": "..."}
+The injector (testbed/injector/injector.py) also writes file-level events (file_modified,
+file_encrypted, file_deleted, records_inserted), precursor_start and fault_level; the functions
+below ignore them. block_overwritten (added 2026-12-11) marks a replica replaced through the HDFS
+API by an unauthorised overwrite or ransomware rewrite: the old block is gone, like a deletion.
 
 Block map: {block_id: [nodes holding a replica]} from `hdfs fsck / -files -blocks -locations` at run
 start (re-replication during the run is ignored for labelling: a conservative choice, documented).
@@ -24,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DAMAGE = {"block_tampered", "block_corrupted", "block_deleted", "block_inserted"}
+DAMAGE = {"block_tampered", "block_corrupted", "block_overwritten", "block_deleted", "block_inserted"}
 
 
 def read_label_log(path: Path) -> pd.DataFrame:
