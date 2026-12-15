@@ -19,13 +19,22 @@ pipeline, not attack detection.
 
 ## Disk failure predictor, Backblaze (validation period; all positives, 10 % seeded sample of negatives)
 
-| Horizon | XGBoost recall at 1 % false alarms | Random Forest | SMART rule (one operating point) |
-|---|---|---|---|
-| 7 days | 0.63 | 0.63 | recall 0.69 at 6.2 % false alarms |
-| 14 days | 0.60 | 0.59 | recall 0.67 at 6.2 % |
-| 30 days | 0.55 | 0.54 | recall 0.65 at 6.1 % |
+| Horizon | XGBoost recall at 1 % false alarms | Random Forest | Random Survival Forest | SMART rule (one operating point) |
+|---|---|---|---|---|
+| 7 days | 0.63 | 0.63 | 0.60 | recall 0.69 at 6.2 % false alarms |
+| 14 days | 0.60 | 0.59 | 0.56 | recall 0.67 at 6.2 % |
+| 30 days | 0.55 | 0.54 | 0.51 | recall 0.65 at 6.1 % |
 
 The SMART rule alerts when SMART 5, 187, 197 or 198 raw is above 0. It cannot reach 1 % false alarms.
+
+Random Survival Forest (`backblaze_rsf_dev.json`, added 15 Dec 2026): one forest for all horizons
+(scikit-survival 0.26, 200 trees, 20,000 rows per tree, leaves of at least 50, not tuned because
+RSF is too slow for 50 trials here). Time = days from the drive-day to the drive's last day in the
+split, event = the drive fails that day, censored at 60 days. Training keeps every drive-day within
+60 days of a failure plus a 0.2 % hashed sample of the rest (unweighted; this shifts the baseline
+hazard, not the ranking). Risk for horizon h is 1 - S(h - 1). Scored on the same validation sample
+as the other columns. It is below XGBoost at every horizon, partly because XGBoost was tuned on
+this data and RSF was not.
 
 ## Resource forecaster, Alibaba v2018 (validation day 6, 199 machines; MASE, lower is better)
 
@@ -72,7 +81,34 @@ skill stays small for disk failures because positives are rare and most risk is 
 Isotonic is at least as good as Platt everywhere, so it is the default calibrator for step 11
 [development choice]; the calibrator for IDAF-TB is fitted on IDAF-TB validation runs.
 
+## Seed repeats (validation only)
+
+`idaf/engines/seeds.py` refits each tuned model under seeds 20261215 to 20261224 with its tuned
+parameters (`seeds_dev.json`). E1 and E2 reuse these 10 seeds on the test splits.
+
+| Model | Metric | Mean ± SD over 10 seeds (min to max) | Tuned single-seed value |
+|---|---|---|---|
+| Loghub Isolation Forest | PR-AUC | 0.589 ± 0.020 (0.551 to 0.617) | 0.607 |
+| Loghub XGBoost | PR-AUC | 1.000 ± 0.000 (1.000 to 1.000) | 1.000 |
+| Backblaze XGBoost, 7 d | recall at 1 % false alarms | 0.629 ± 0.004 (0.623 to 0.637) | 0.631 |
+| Backblaze Random Forest, 7 d | recall at 1 % false alarms | 0.629 ± 0.002 (0.624 to 0.631) | 0.627 |
+| Backblaze XGBoost, 14 d | recall at 1 % false alarms | 0.592 ± 0.003 (0.588 to 0.598) | 0.597 |
+| Backblaze Random Forest, 14 d | recall at 1 % false alarms | 0.585 ± 0.003 (0.580 to 0.590) | 0.588 |
+| Backblaze XGBoost, 30 d | recall at 1 % false alarms | 0.543 ± 0.005 (0.532 to 0.552) | 0.552 |
+| Backblaze Random Forest, 30 d | recall at 1 % false alarms | 0.543 ± 0.002 (0.540 to 0.546) | 0.542 |
+| Alibaba XGBoost, CPU 10 min | MASE (persistence 1.89) | 1.754 ± 0.017 (1.723 to 1.776) | 1.735 |
+| Alibaba XGBoost, CPU 30 min | MASE (persistence 2.15) | 2.309 ± 0.030 (2.258 to 2.347) | 2.264 |
+| Alibaba XGBoost, Memory 10 min | MASE (persistence 2.86) | 2.977 ± 0.035 (2.916 to 3.029) | 2.916 |
+| Alibaba XGBoost, Memory 30 min | MASE (persistence 3.69) | 4.092 ± 0.089 (3.952 to 4.296) | 4.060 |
+
+The tuned single-seed values sit at or near the top of each seed range, as expected when the
+same validation data was used to tune: the seed means are the less optimistic development
+figures. Seeds alone move Isolation Forest PR-AUC by about 0.07 and Backblaze recall by a few
+hundredths, so differences of that size between models are not meaningful without the test-set
+statistics.
+
 ## Still to do in step 9
 
-LSTM autoencoder and DeepLog-style baseline (Colab), Random Survival Forest variant, 10-seed repeats for E1/E2, and the node and resource
+LSTM autoencoder and DeepLog-style baseline (needs Colab: PyTorch does not run in the cloud
+container), and the node and resource
 models on IDAF-TB training runs (step 10).
