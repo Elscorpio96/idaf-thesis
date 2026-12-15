@@ -6,3 +6,5 @@ pyarrow==26.0.1
 PyYAML==6.0.3
 pytest==9.1.1
 confluent-kafka==2.16.2     # testbed telemetry (added 2026-12-12)
+scipy==1.16.3               # analysis plan statistics (added 2026-12-15)
+scikit-learn==1.7.2

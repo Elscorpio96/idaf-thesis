@@ -1,0 +1,120 @@
+# IDAF frozen analysis plan
+
+**Registered: 15 December 2026, before any test run and before any model is trained.** This file is
+committed to the repository with that date. It operationalises the statistical plan of the frozen
+methodology (v1.0, confirmed by the supervisor on 9 December 2026, dataset-role change of 10
+December). Where the methodology leaves an operational detail open, this plan fixes it; those
+points are marked **[fixed here]**. Nothing below may change after a test set is opened. Any later
+change gets a dated entry under "Changes" and the analyses it touches are reported as exploratory.
+
+Code: every test and metric below is implemented in `idaf/analysis/stats.py` and checked in
+`tests/test_analysis_stats.py`. Test results in the article must come from that module.
+
+## 1. General rules
+
+- Significance level: one-sided α = 0.05 after Holm correction within each hypothesis.
+- A hypothesis is **supported** against a baseline only when the Holm-adjusted p-value is below 0.05
+  **and** the 95 % bootstrap CI of the effect excludes zero in IDAF's favour (methodology). It is
+  supported overall when it is supported against every baseline in its family **[fixed here]**.
+- Unit of analysis on the testbed: the test run (H1, H2, H4) or the paired replay schedule (H3),
+  never the event, block or window.
+- Paired test: exact one-sided Wilcoxon signed-rank by full sign-flip enumeration (zero differences
+  dropped, average ranks for ties). Effect size: matched-pairs rank-biserial r and the median paired
+  difference with a 10,000-resample percentile bootstrap CI (seed 20261215) **[resamples and seed fixed here]**.
+- Test runs: 12 (3 per condition: 3 or 5 DataNodes × low or high workload). A run that fails
+  technically (cluster crash, injector error, missing telemetry) is re-run once with the same plan
+  and seed; the failure and the re-run are reported. If fewer than 10 valid test runs remain, H1 to
+  H4 are reported as untested, not as unsupported **[fixed here; 10 is the methodology's minimum]**.
+- Test data are opened once per experiment, after the analysis script for that experiment is
+  committed. Thresholds, fusion weights (α, β, γ), calibration and scalers come from training and
+  validation runs only.
+- Unsupported hypotheses are reported as unsupported. Covariate breakdowns (attack intensity,
+  gradual vs sudden fault, cluster size, workload) are descriptive.
+
+## 2. Labels used for scoring
+
+- Block-level label (H1): a block is at risk in a 1-minute window if, within the next 30 minutes,
+  it is tampered with, corrupted or deleted, or its live replicas drop below 2
+  (`idaf_data/idaf_tb/labels.block_window_labels`). Labels are always built **with block lifetimes**
+  from the NameNode logs (`lifecycle.block_timeline`), so windows exist only while a block exists
+  **[fixed here; added 15 Dec after the PR 1 validation]**.
+- Incident windows (H4, event-level recall): incident start and end from the injector label log;
+  an incident is detected if an alert falls inside its window. Point-adjust is not used.
+- Classes (H2): malicious, accidental, benign, from the `cls` field of the label log.
+
+## 3. Hypotheses
+
+### H1: the fused score R(b) ranks at-risk blocks better than either score alone (E3)
+
+- Items: all block-windows of a test run. Score: R(b) at the window start.
+- Metric per run: PR-AUC (average precision) of the score against the at-risk label.
+- Family of 4 baselines (Holm over 4): I(b) alone; A(b) alone; fusion with γ = 0; OR of separate
+  alerts. The OR baseline is binary (each engine's validation-fixed alert threshold), so its PR-AUC
+  is the average precision of a 0/1 score **[fixed here]**.
+- Test: exact one-sided Wilcoxon, higher is better. Within-run CI of PR-AUC: moving-block bootstrap
+  over time, 1,000 resamples, block length 30 windows **[block length fixed here]**.
+
+### H2: availability features lower false alarms on accidental corruption (E3)
+
+- Items: block-windows of a test run in which any damage event occurs, labelled with the class of
+  that event (malicious or accidental), plus an equal-size seeded sample of benign block-windows
+  from the same run **[item set fixed here]**.
+- Model: the integrity XGBoost with and without availability features, same tuning budget.
+- Primary metric per run: false positive rate at 90 % recall on the malicious class, with the
+  score p(malicious) and false positives counted over all non-malicious items. Family of 1.
+- Test: exact one-sided Wilcoxon, lower is better. H2 is decided on this test **[fixed here: the
+  methodology lists macro-F1 and McNemar too; they are reported as secondary, and H2 is reported
+  as contested if either goes significantly the other way]**.
+- Secondary: macro-F1 over the three classes (Wilcoxon), exact McNemar on pooled decisions at the
+  validation-fixed threshold, FPR over accidental items only.
+
+### H3: integrity-scored source choice spreads fewer tampered copies, with no worse unavailability (E4)
+
+- Unit: the 12 test schedules, each replayed under IDAF, checksum-only source choice and HDFS
+  reactive re-replication (36 replays). The same seed gives the same workload and incidents.
+- Superiority: tampered replicas created per schedule; exact one-sided Wilcoxon, lower is better,
+  Holm over the 2 baselines.
+- Non-inferiority (unavailability minutes per schedule): margin δ = 5 % of the baseline's minutes.
+  Paired differences d = IDAF − 1.05 × baseline; exact one-sided Wilcoxon of d < 0. Effect: ratio of
+  total minutes with bootstrap CI. Run against each baseline; no correction (pre-set single tests).
+- H3 is supported when superiority is supported against both baselines and non-inferiority holds
+  against both.
+
+### H4: IDAF detects threats sooner than the reactive defaults, within the real-time target (E5)
+
+- Time to detect per incident: seconds from the injector's incident start to the first alert inside
+  the incident window. An incident with no alert is censored at run end (time = run end − start)
+  and counted as missed **[censoring rule fixed here; it favours the baselines]**.
+- Availability faults with a precursor: alerts from the precursor start count, so a warning before
+  the failure gives a negative time to detect (a lead time) **[fixed here]**.
+- Per run: median time to detect over the run's incidents of each kind.
+- Family of 2 (Holm): integrity incidents vs HDFS checksum on read plus block scanner (defaults);
+  availability faults vs threshold monitoring. Exact one-sided Wilcoxon, lower is better.
+- Real-time target: per-run p95 end-to-end latency (event written to alert emitted); target met if
+  the upper bound of the 95 % bootstrap CI of the mean per-run p95 is ≤ 1,000 ms **[fixed here]**.
+  The first 10 minutes of each run are discarded (methodology).
+- H4 is supported when both comparisons are supported and the target is met.
+
+## 4. Engine checks on public data (E1, E2: no hypothesis)
+
+- Fixed splits from `configs/datasets.yaml`; each model trained with 10 seeds.
+- E1 (Loghub HDFS_v1, time split): PR-AUC primary; F1, recall at 1 % FPR, ROC-AUC secondary.
+  DeLong for ROC-AUC between IDAF's detector and each baseline (Holm); McNemar on pooled decisions.
+- E2 (Backblaze): recall at 1 % false alarm rate at 7, 14 and 30 days; ROC-AUC with DeLong; lead
+  time distribution. (Alibaba): MASE of resource forecasts, rolling origin.
+- Several models across seeds or datasets: Friedman test, then Nemenyi critical difference.
+
+## 5. Ablation and sensitivity (E6: descriptive)
+
+Each ablation from the methodology is rerun on the same 12 test runs and reported with the same
+metrics and paired Wilcoxon p-values, labelled descriptive. Sensitivity: window 30 s, 1 min, 5 min;
+horizon; alert threshold; fusion weights ±20 %.
+
+## 6. What is not decided here
+
+Model hyperparameters (Optuna, 50 trials per model on validation data), fusion weights and alert
+thresholds are learned on training and validation runs and logged before the test runs are opened.
+
+## Changes
+
+None yet.

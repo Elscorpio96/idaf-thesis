@@ -32,7 +32,7 @@ Figures: `docs/data_cards/*.md`, checked by `python scripts/verify_stats.py`
 | 5 | Disk-health emulator (replays Backblaze test-set drives) | `testbed/emulator/` | 1, 2 | Built 12 Dec; checked in a compressed smoke run |
 | 6 | Telemetry: audit log, DataNode logs, node metrics, SMART, checksums into Kafka | `testbed/collectors/` | 2 | Built 12 Dec (replica scanner for checksums; network counters instead of flow records); checked in compressed smoke runs |
 | 7 | Pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | `docs/validation/pilot_report.md`, `docs/validation/pr1_validation_report.md` | 3 to 6 | Three real-time pilots (12 and 13 Dec); the third, on the fixed code, passed 9 of 9. PR 1 merged 15 Dec. Block lifetimes from NameNode logs added after the merge (follow-up PR), so labels end when a replica stops existing. Memory check with IDAF services waits for steps 9 to 11 |
-| 8 | Commit the frozen analysis plan (dated) | `docs/analysis_plan.md` | none | To do, before step 10 |
+| 8 | Commit the frozen analysis plan (dated) | `docs/analysis_plan.md`, `idaf/analysis/stats.py` | none | Done 15 Dec 2026; tests in `tests/test_analysis_stats.py` |
 | 9 | Engines on public data, validation sets only: integrity detectors on Loghub, disk predictor on Backblaze, resource forecaster on Alibaba | `idaf/engines/` | 1 | To do, parallel with 3 to 7 |
 | 10 | 44 training, validation and test runs; IDAF-TB dataset build | `data/idaf_tb/` | 7, 8 | To do |
 | 11 | Fusion, policy, alerts; integration | `idaf/fusion/` | 9, 10 | To do |
