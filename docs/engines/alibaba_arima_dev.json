@@ -1,0 +1,74 @@
+{
+ "note": "validation day only; development figures, not E2 results",
+ "orders": [
+  [
+   1,
+   1,
+   0
+  ],
+  [
+   2,
+   1,
+   0
+  ],
+  [
+   0,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1
+  ]
+ ],
+ "fit_days": 2,
+ "cpu_h10": {
+  "val_rows": 284570,
+  "persistence_mase": 1.8896804430385934,
+  "arima_mase": 1.6201920221142154,
+  "orders_chosen": {
+   "(1, 1, 1)": 197,
+   "(0, 1, 1)": 2
+  },
+  "fit_failures_persistence_used": 0,
+  "seconds": 52.9
+ },
+ "cpu_h30": {
+  "val_rows": 280590,
+  "persistence_mase": 2.152669987386548,
+  "arima_mase": 1.8312700525740069,
+  "orders_chosen": {
+   "(1, 1, 1)": 197,
+   "(0, 1, 1)": 2
+  },
+  "fit_failures_persistence_used": 0,
+  "seconds": 70.6
+ },
+ "mem_h10": {
+  "val_rows": 283140,
+  "persistence_mase": 2.8643344216700704,
+  "arima_mase": 3.019331521078422,
+  "orders_chosen": {
+   "(2, 1, 0)": 186,
+   "(1, 1, 1)": 9,
+   "(0, 1, 1)": 2,
+   "(1, 1, 0)": 1
+  },
+  "fit_failures_persistence_used": 0,
+  "seconds": 49.0
+ },
+ "mem_h30": {
+  "val_rows": 279180,
+  "persistence_mase": 3.6851772511713716,
+  "arima_mase": 3.942299772239122,
+  "orders_chosen": {
+   "(2, 1, 0)": 186,
+   "(1, 1, 1)": 9,
+   "(0, 1, 1)": 2,
+   "(1, 1, 0)": 1
+  },
+  "fit_failures_persistence_used": 0,
+  "seconds": 49.6
+ }
+}

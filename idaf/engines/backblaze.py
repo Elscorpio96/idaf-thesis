@@ -43,16 +43,17 @@ def feature_columns() -> list[str]:
     return [c for c in cols if c.startswith("smart_")]
 
 
-def sample(split: str, h: int, neg_frac: float, cols: list[str]):
+def sample(split: str, h: int, neg_frac: float, cols: list[str], with_serial: bool = False):
     lab = f"label_h{h}"
     sel = ", ".join(f'CAST("{c}" AS FLOAT) AS "{c}"' for c in cols)
-    q = f"""select {sel}, {lab} as y from '{DD}/split={split}/*.parquet'
+    q = f"""select {sel}, {lab} as y, serial_number from '{DD}/split={split}/*.parquet'
             where {lab} is not null and ({lab} = 1 or
                   (hash(serial_number || cast(date as varchar) || '{SEED}') % 1000000) < {int(neg_frac * 1e6)})"""
     con = duckdb.connect()
     con.execute("set memory_limit='4GB'; set threads=2")
     df = con.execute(q).df()
-    return df[cols].to_numpy(np.float32), df["y"].to_numpy().astype(int)
+    out = df[cols].to_numpy(np.float32), df["y"].to_numpy().astype(int)
+    return (*out, df["serial_number"].to_numpy()) if with_serial else out
 
 
 def metrics(y, s) -> dict:
@@ -116,4 +117,28 @@ def rule_operating_points(path: Path, horizons=(7, 14, 30)) -> dict:
         res[f"h{h}"]["smart_threshold_rule"].update(false_alarm_rate=float(alert[yva == 0].mean()),
                                                     recall=float(alert[yva == 1].mean()))
     path.write_text(json.dumps(res, indent=1))
+    return res
+
+
+def calibrate(dev_json: Path, horizons=(7, 14, 30), out: Path | None = None) -> dict:
+    """Calibration check (validation only): refit XGBoost with the tuned parameters from
+    backblaze_dev.json, then cross-fit Platt and isotonic calibrators inside the validation sample,
+    two folds by drive serial; sampled negatives weighted by 1 / 0.10."""
+    from idaf.engines import calibration as C
+    dev = json.loads(Path(dev_json).read_text())
+    cols = feature_columns()
+    res = {"note": "validation period only; development figures, not E2 results",
+           "negative_weight": 1 / 0.10, "folds": "2, by drive serial"}
+    for h in horizons:
+        Xtr, ytr = sample("train", h, 0.005, cols)
+        Xva, yva, ser = sample("val", h, 0.10, cols, with_serial=True)
+        pos_w = float((ytr == 0).sum() / max(1, ytr.sum()))
+        m = XGBClassifier(**dev[f"h{h}"]["xgboost"]["best_params"], scale_pos_weight=pos_w,
+                          random_state=SEED, n_jobs=2, tree_method="hist").fit(Xtr, ytr)
+        p = m.predict_proba(Xva)[:, 1]
+        w = np.where(yva == 1, 1.0, 1 / 0.10)
+        res[f"h{h}"] = {"check_recall_at_1pct_far": recall_at_fpr(yva, p, 0.01),
+                        **C.report(p, yva, C.group_fold(ser, SEED), w)}
+        if out:
+            out.write_text(json.dumps(res, indent=1))
     return res
