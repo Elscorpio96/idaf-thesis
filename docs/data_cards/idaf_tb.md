@@ -59,6 +59,17 @@ failure, rising memory pressure or growing packet loss).
 - Per 1-minute window: active incident and class (`window_incident_labels`), for event-level scoring.
 - Per block and window (H1): at risk if, within the next 30 minutes, the block is tampered with,
   corrupted or deleted, or its live replicas drop below 2 (`block_window_labels`).
+- Block lifetimes (from 15 Dec 2026): `idaf_data/idaf_tb/lifecycle.py` rebuilds when each block and
+  replica existed from the NameNode daemon and audit logs. Block-window labels then cover only a
+  block's lifetime, and a damaged replica stops counting once a user's overwrite or delete removes
+  it or HDFS drops it after a read found it bad (a re-replicated copy counts as live). Blocks that
+  were allocated but never stored get no windows. Replica counting starts once a block's first
+  three replicas are stored, and dips under 1 s are ignored. In pilot 3 this removed 73 % of the
+  block-windows (windows of blocks that did not exist yet or any more) and all `low_replicas`
+  windows: 67 of the 71 blocks that had them were deleted or overwritten by the injector and were
+  counted as damaged for the rest of the run; in the other 4, HDFS dropped the one corrupted
+  replica after a read (and re-replicated 3 of them) before the file was overwritten. Runs with a
+  two-node failure still produce `low_replicas` windows (pilot 1, compressed train-dn3-low-01).
 - Classes for H2: malicious, accidental, benign.
 
 ## Splits

@@ -31,7 +31,7 @@ Figures: `docs/data_cards/*.md`, checked by `python scripts/verify_stats.py`
 | 4 | Injector: executes a run plan, writes the label log | `testbed/injector/`, `testbed/run_plan.py` | 2, run plans | Built 11 Dec; all 12 scenarios exercised in compressed smoke runs. Real-time (2-hour) runs start at step 7 |
 | 5 | Disk-health emulator (replays Backblaze test-set drives) | `testbed/emulator/` | 1, 2 | Built 12 Dec; checked in a compressed smoke run |
 | 6 | Telemetry: audit log, DataNode logs, node metrics, SMART, checksums into Kafka | `testbed/collectors/` | 2 | Built 12 Dec (replica scanner for checksums; network counters instead of flow records); checked in compressed smoke runs |
-| 7 | Pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | `docs/validation/pilot_report.md`, `docs/validation/pr1_validation_report.md` | 3 to 6 | Three real-time pilots (12 and 13 Dec); the third, on the fixed code, passed 9 of 9. Open before step 10: end a damaged replica's labels when it stops existing. Memory check with IDAF services waits for steps 9 to 11 |
+| 7 | Pilot runs: label check and memory check (5 DataNodes plus IDAF in 16 GB) | `docs/validation/pilot_report.md`, `docs/validation/pr1_validation_report.md` | 3 to 6 | Three real-time pilots (12 and 13 Dec); the third, on the fixed code, passed 9 of 9. PR 1 merged 15 Dec. Block lifetimes from NameNode logs added after the merge (follow-up PR), so labels end when a replica stops existing. Memory check with IDAF services waits for steps 9 to 11 |
 | 8 | Commit the frozen analysis plan (dated) | `docs/analysis_plan.md` | none | To do, before step 10 |
 | 9 | Engines on public data, validation sets only: integrity detectors on Loghub, disk predictor on Backblaze, resource forecaster on Alibaba | `idaf/engines/` | 1 | To do, parallel with 3 to 7 |
 | 10 | 44 training, validation and test runs; IDAF-TB dataset build | `data/idaf_tb/` | 7, 8 | To do |
@@ -44,8 +44,8 @@ The supervisor asked for a 10-point validation before PR 1 is merged. Report:
 `docs/validation/pr1_validation_report.md`, with the script outputs beside it. Re-run with
 `testbed/validate_run.py RUN_DIR [--kafka-dump FILE]`, `testbed/validate_plans.py`,
 `testbed/compare_runs.py RUN_A RUN_B` and `testbed/pilot_report.py RUN_DIR ...`.
-A third real-time pilot (13 Dec) passed 9 of 9; PR 1 is ready for the supervisor's approval as
-infrastructure. It is not merged until the supervisor approves; development stays on feature branches.
+A third real-time pilot (13 Dec) passed 9 of 9, and the supervisor approved the merge of PR 1 on
+15 Dec. Later work goes in feature branches and PRs.
 
 ## Rules that hold at every step
 

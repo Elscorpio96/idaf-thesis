@@ -39,6 +39,7 @@ sys.path.insert(0, str(HERE / "emulator"))
 from summarize_run import jl, label_check  # noqa: E402
 
 from idaf_data.idaf_tb.labels import block_window_labels, read_label_log, window_incident_labels  # noqa: E402
+from idaf_data.idaf_tb.lifecycle import block_timeline, replica_end  # noqa: E402
 
 DAMAGE = ["block_tampered", "block_corrupted", "block_overwritten", "block_deleted", "block_inserted"]
 
@@ -75,6 +76,9 @@ class Run:
         # at times when the workload did not; found from the injector's own agent action log below
         self.inc = {i["incident_id"]: i for i in self.plan["incidents"]}
         self.ip_candidates = sorted(ips - known)
+        nn = d / "logs" / "namenode"
+        self.timeline = (block_timeline(nn / "daemon.log", nn / "hdfs-audit.log", self.t0, self.meta["ip_to_node"])
+                         if (nn / "daemon.log").exists() else None)
 
     def _audit_file(self) -> list[dict]:
         out = []
@@ -311,6 +315,20 @@ def check_labels(r: Run) -> dict:
     out["block_windows"] = int(len(bw))
     out["block_windows_at_risk"] = int(bw.at_risk.sum())
     out["at_risk_causes"] = dict(Counter(bw.loc[bw.at_risk == 1, "cause"].fillna("none")))
+    if r.timeline is not None:
+        # block lifetimes from the NameNode logs (lifecycle.py): are the labels consistent with them?
+        tl = r.timeline
+        out["timeline_blocks"] = len(tl["blocks"])
+        out["damaged_blocks_not_in_timeline"] = len(ids - set(tl["blocks"]))
+        ends = Counter()
+        for e in dmg.itertuples():
+            end = replica_end(tl, e.block_id, e.node, e.t_s)
+            ends[f"{e.event}:{end[1] if end else 'present_at_end'}"] += 1
+        out["damaged_replica_end_per_namenode_logs"] = dict(ends)
+        bt = block_window_labels(log, bm, run_len, window_s=max(1, int(60 * r.scale)),
+                                 horizon_s=int(r.cfg.get("at_risk_horizon_s", 1800) * r.scale), timeline=tl)
+        out["with_lifetimes"] = {"block_windows": int(len(bt)), "block_windows_at_risk": int(bt.at_risk.sum()),
+                                 "at_risk_causes": dict(Counter(bt.loc[bt.at_risk == 1, "cause"].fillna("none")))}
     # every planned incident has events of the right class
     out["incidents_with_label_events"] = sum(1 for i in r.inc if len(r.ev(i)) > 2)
     return out
@@ -414,7 +432,8 @@ def check_kafka(r: Run, dump: Path | None) -> dict:
 
 
 def check_integrity(r: Run) -> dict:
-    out = label_check(r.labels, r.tele.get("replica", [])) if r.tele.get("replica") else {"skipped": "no replica scans"}
+    out = (label_check(r.labels, r.tele.get("replica", []), timeline=r.timeline) if r.tele.get("replica")
+           else {"skipped": "no replica scans"})
     daemon = r.d / "logs" / "namenode" / "daemon.log"
     rb = set()
     if daemon.exists():

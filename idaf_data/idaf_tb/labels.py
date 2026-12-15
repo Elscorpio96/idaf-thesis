@@ -15,6 +15,12 @@ API by an unauthorised overwrite or ransomware rewrite: the old block is gone, l
 Block map: {block_id: [nodes holding a replica]} from `hdfs fsck / -files -blocks -locations` at run
 start (re-replication during the run is ignored for labelling: a conservative choice, documented).
 
+Block lifetimes (added 2026-12-15, `lifecycle.block_timeline`): when the NameNode logs are given,
+each block gets windows only while it exists, and a replica counts only while HDFS holds it. A
+damaged replica that a user's overwrite or delete removes, or that HDFS drops after a read found it
+bad, stops counting as damaged once it is gone, and a re-replicated copy counts as live. Without a
+timeline the block map is used as before.
+
 Block-level label for H1 (methodology): a block is at risk in window w if, within
 [w_start, w_start + horizon), it is tampered with, corrupted or deleted, or its live replicas drop
 below `min_live_replicas`. A replica is live if its node is up and the replica is not
@@ -45,13 +51,7 @@ def incident_windows(log: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
-def block_window_labels(log: pd.DataFrame, block_map: dict[str, list[str]], run_length_s: int,
-                        window_s: int = 60, horizon_s: int = 1800, min_live: int = 2) -> pd.DataFrame:
-    n_win = int(np.ceil(run_length_s / window_s))
-    w_start = np.arange(n_win) * window_s
-    log = log.sort_values("t_s", kind="stable")
-
-    # node down intervals
+def _down_intervals(log: pd.DataFrame, run_length_s: int) -> dict[str, list[list[float]]]:
     down: dict[str, list[list[float]]] = {}
     for r in log[log.event.isin(["node_down", "node_up"])].itertuples():
         iv = down.setdefault(r.node, [])
@@ -59,26 +59,85 @@ def block_window_labels(log: pd.DataFrame, block_map: dict[str, list[str]], run_
             iv.append([r.t_s, float(run_length_s)])
         elif iv and iv[-1][1] == float(run_length_s):
             iv[-1][1] = r.t_s
+    return down
+
+
+def block_window_labels(log: pd.DataFrame, block_map: dict[str, list[str]], run_length_s: int,
+                        window_s: int = 60, horizon_s: int = 1800, min_live: int = 2,
+                        timeline: dict | None = None, min_low_s: float = 1.0) -> pd.DataFrame:
+    """Per block and window: at_risk, cause, incident_id.
+
+    timeline: output of `lifecycle.block_timeline`. With it, the blocks are those the NameNode
+    allocated (seed data included), windows cover only the block's lifetime, replica membership
+    follows the logs, and stretches with too few live replicas shorter than `min_low_s` (the
+    milliseconds between replicas being stored while a block is written) are ignored. Replica
+    counting starts when the first three replicas (or all, if fewer) have been stored; a block that
+    was allocated but never stored (an abandoned write) gets no windows.
+    """
+    n_win = int(np.ceil(run_length_s / window_s))
+    w_start = np.arange(n_win) * window_s
+    log = log.sort_values("t_s", kind="stable")
+    down = _down_intervals(log, run_length_s)
+    node_t = log.loc[log.event.isin(["node_down", "node_up"]), "t_s"].tolist()
     dmg = log[log.event.isin(DAMAGE)]
     dmg_by_block = {b: g for b, g in dmg.groupby("block_id")}
+    end = float(run_length_s)
+    written: dict[str, float] = {}
 
-    # times where the number of live replicas can change: node events + damage events
-    change_t = sorted({0.0, *log.loc[log.event.isin(["node_down", "node_up", *DAMAGE]), "t_s"].tolist()})
+    if timeline is None:
+        change_all = sorted({0.0, *log.loc[log.event.isin(["node_down", "node_up", *DAMAGE]), "t_s"].tolist()})
+        blocks = {b: (0.0, end, {n: [(0.0, end)] for n in reps}, change_all) for b, reps in block_map.items()}
+    else:
+        blocks = {}
+        for b, info in timeline["blocks"].items():
+            reps = {n: [(a, end if z is None else z) for a, z, _ in ivs]
+                    for n, ivs in timeline["replicas"].get(b, {}).items()}
+            if not reps:          # allocated but never stored (an abandoned write): no data ever existed
+                continue
+            life = (max(0.0, info["start_s"]), end if info["end_s"] is None else min(end, info["end_s"]))
+            if life[1] <= 0 or life[0] >= end:
+                continue
+            # replica counting starts once the write pipeline has stored its replicas
+            firsts = sorted(ivs[0][0] for ivs in reps.values())
+            written[b] = firsts[min(len(firsts), 3) - 1]
+            g = dmg_by_block.get(b)
+            ts = {life[0], *node_t, *([] if g is None else g["t_s"].tolist())}
+            ts |= {x for ivs in reps.values() for iv in ivs for x in iv}
+            blocks[b] = (life[0], life[1], reps, sorted(t for t in ts if life[0] <= t < life[1]))
+
     rows = []
-    for b, replicas in block_map.items():
+    for b, (b_start, b_end, reps, change_t) in blocks.items():
         g = dmg_by_block.get(b)
-        risk_points = g["t_s"].to_numpy() if g is not None else np.empty(0)
         cause_by_t = list(zip(g["t_s"], g["event"], g["incident_id"])) if g is not None else []
+        dmg_t: dict[str, list[float]] = {}
+        if g is not None:
+            for r in g[g.event != "block_inserted"].itertuples():
+                dmg_t.setdefault(r.node, []).append(r.t_s)
         # intervals with live replicas < min_live
         bad_iv = []
         for i, t in enumerate(change_t):
-            t_next = change_t[i + 1] if i + 1 < len(change_t) else float(run_length_s)
-            damaged = set() if g is None else set(g.loc[(g.t_s <= t) & (g.event != "block_inserted"), "node"])
-            live = sum(1 for n in replicas
-                       if n not in damaged and not any(a <= t < z for a, z in down.get(n, [])))
+            t_next = change_t[i + 1] if i + 1 < len(change_t) else b_end
+            live = 0
+            for n, ivs in reps.items():
+                cur = next(((a, z) for a, z in ivs if a <= t < z), None)
+                if cur is None or any(a <= t < z for a, z in down.get(n, [])):
+                    continue
+                # damage counts against the replica it hit, not a later copy on the same node
+                if any(cur[0] - 1e-3 <= td <= t for td in dmg_t.get(n, ())):
+                    continue
+                live += 1
             if live < min_live:
-                bad_iv.append((t, t_next))
+                if bad_iv and bad_iv[-1][1] == t:
+                    bad_iv[-1] = (bad_iv[-1][0], t_next)
+                else:
+                    bad_iv.append((t, t_next))
+        if timeline is not None:
+            w0 = written.get(b, b_start)
+            bad_iv = [(max(a, w0), z) for a, z in bad_iv if z > w0]
+            bad_iv = [(a, z) for a, z in bad_iv if z - a >= min_low_s]
         for w in w_start:
+            if timeline is not None and not (w < b_end and w + window_s > b_start):
+                continue
             lo, hi = w, w + horizon_s
             cause = None
             for t, ev, inc in cause_by_t:
