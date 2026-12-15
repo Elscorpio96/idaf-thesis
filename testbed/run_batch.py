@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Run IDAF-TB plans one after another (build step 10), validate each run and archive it.
+
+  python testbed/run_batch.py --sets train val --archive /mnt/project-files/idaf-tb-runs
+
+Order interleaves the four conditions (3/5 DataNodes x low/high workload), so a partial batch stays
+balanced. A run that already has an archive is skipped, so the batch can be restarted. A run that
+fails is re-run once with the same plan and seed (analysis plan, section 1); both attempts are
+logged in batch_log.jsonl. Real time only: no --time-scale here.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PLANS = ROOT / "data" / "idaf_tb" / "plans"
+RUNS = ROOT / "data" / "idaf_tb" / "runs"
+
+
+def order(sets: list[str]) -> list[Path]:
+    out = []
+    for s in sets:
+        conds = [f"{s}-dn3-low", f"{s}-dn3-high", f"{s}-dn5-low", f"{s}-dn5-high"]
+        by = {c: sorted(PLANS.glob(f"{c}-*.json")) for c in conds}
+        for i in range(max(len(v) for v in by.values())):
+            out += [by[c][i] for c in conds if i < len(by[c])]
+    return out
+
+
+def log(archive: Path, **rec):
+    rec["t_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    with open(archive / "batch_log.jsonl", "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    print(json.dumps(rec), flush=True)
+
+
+def run_one(plan: Path, archive: Path) -> bool:
+    rid = plan.stem
+    for attempt in (1, 2):
+        r = subprocess.run([sys.executable, str(HERE / "run_plan.py"), str(plan), "--out-root", str(RUNS), "--force"],
+                           capture_output=True, text=True)
+        d = RUNS / rid
+        tail = (r.stdout + r.stderr)[-2000:]
+        ok = r.returncode == 0 and (d / "run_meta.json").exists()
+        meta = json.load(open(d / "run_meta.json")) if ok else {}
+        if ok and meta.get("injector_errors"):
+            ok = False
+        v = None
+        if ok:
+            vr = subprocess.run([sys.executable, str(HERE / "validate_run.py"), str(d)], capture_output=True, text=True)
+            if vr.returncode == 0:
+                (d / "validation.json").write_text(vr.stdout)
+                v = json.loads(vr.stdout).get("scenarios_passed")
+        log(archive, run_id=rid, attempt=attempt, ok=ok, returncode=r.returncode, scenarios_passed=v,
+            injector_errors=len(meta.get("injector_errors", [])) if meta else None,
+            tail=None if ok else tail)
+        if ok:
+            tmp = archive / f"{rid}.tar.gz.part"
+            with tarfile.open(tmp, "w:gz") as t:
+                t.add(d, arcname=rid)
+            tmp.rename(archive / f"{rid}.tar.gz")
+            shutil.rmtree(d)        # the archive is the copy that outlives this machine
+            return True
+    return False
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sets", nargs="+", default=["train", "val"])
+    ap.add_argument("--archive", required=True)
+    ap.add_argument("--only", nargs="*", help="run ids to run (default: all of the sets)")
+    a = ap.parse_args()
+    archive = Path(a.archive)
+    archive.mkdir(parents=True, exist_ok=True)
+    for plan in order(a.sets):
+        if a.only and plan.stem not in a.only:
+            continue
+        if (archive / f"{plan.stem}.tar.gz").exists():
+            continue
+        run_one(plan, archive)
+
+
+if __name__ == "__main__":
+    main()
