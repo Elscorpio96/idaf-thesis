@@ -62,6 +62,32 @@ def rows(s: np.ndarray, origins: np.ndarray, h: int):
     return X, s[origins + h]
 
 
+def build(S: dict, scale: dict, h: int):
+    """Training rows (origins every 5 min in days 1-5) and validation rows (every minute of day 6),
+    with the persistence and seasonal naive forecasts for the validation rows."""
+    tr_o = np.arange(DAY, 7200 - h, 5)                         # training origins, targets inside days 0-5
+    va_o = np.arange(7200, 8640 - h)                           # validation origins (every minute)
+    Xtr, ytr, Xva, yva, mva, base = [], [], [], [], [], {"persistence": [], "seasonal_naive": []}
+    for m, s in S.items():
+        if not np.isfinite(scale[m]) or scale[m] == 0:
+            continue
+        a, b = rows(s, tr_o, h)
+        ok = np.isfinite(b)
+        Xtr.append(a[ok]); ytr.append(b[ok])
+        a, b = rows(s, va_o, h)
+        ok = np.isfinite(b) & np.isfinite(a[:, 0])
+        Xva.append(a[ok]); yva.append(b[ok]); mva += [m] * int(ok.sum())
+        base["persistence"].append(a[ok][:, 0])
+        base["seasonal_naive"].append(a[ok][:, 0] + a[ok][:, len(LAGS) + 3])
+    Xtr, ytr, Xva, yva = map(np.concatenate, (Xtr, ytr, Xva, yva))
+    mva = np.array(mva)
+    sc = np.array([scale[m] for m in mva])
+
+    def mase(pred):
+        return float(pd.Series(np.abs(pred - yva) / sc).groupby(mva).mean().mean())
+    return Xtr, ytr, Xva, yva, {k: np.concatenate(v) for k, v in base.items()}, mase
+
+
 def run(h_list=(10, 30), cols=("cpu", "mem"), n_trials: int = 50, out: Path | None = None) -> dict:
     d = load()
     res = {"note": "validation day only; development figures, not E2 results", "machines": int(d.machine_id.nunique())}
@@ -71,31 +97,10 @@ def run(h_list=(10, 30), cols=("cpu", "mem"), n_trials: int = 50, out: Path | No
         scale = {m: np.nanmean(np.abs(np.diff(s[:7200]))) for m, s in S.items()}
         for h in h_list:
             t0 = time.time()
-            tr_o = np.arange(DAY, 7200 - h, 5)                 # training origins, targets inside days 0-5
-            va_o = np.arange(7200, 8640 - h)                   # validation origins (every minute)
-            Xtr, ytr, Xva, yva, mva, base = [], [], [], [], [], {"persistence": [], "seasonal_naive": []}
-            for m, s in S.items():
-                if not np.isfinite(scale[m]) or scale[m] == 0:
-                    continue
-                a, b = rows(s, tr_o, h)
-                ok = np.isfinite(b)
-                Xtr.append(a[ok]); ytr.append(b[ok])
-                a, b = rows(s, va_o, h)
-                ok = np.isfinite(b) & np.isfinite(a[:, 0])
-                Xva.append(a[ok]); yva.append(b[ok]); mva += [m] * int(ok.sum())
-                base["persistence"].append(a[ok][:, 0])
-                base["seasonal_naive"].append(a[ok][:, 0] + a[ok][:, len(LAGS) + 3])
-            Xtr, ytr, Xva, yva = map(np.concatenate, (Xtr, ytr, Xva, yva))
-            mva = np.array(mva)
-            sc = np.array([scale[m] for m in mva])
-
-            def mase(pred):
-                err = pd.Series(np.abs(pred - yva) / sc).groupby(mva).mean()
-                return float(err.mean())
+            Xtr, ytr, Xva, yva, base, mase = build(S, scale, h)
             r = {"rows": {"train": len(ytr), "val": len(yva)},
-                 "persistence_mase": mase(np.concatenate(base["persistence"])),
-                 "seasonal_naive_mase": mase(np.nan_to_num(np.concatenate(base["seasonal_naive"]),
-                                                           nan=np.nanmean(ytr)))}
+                 "persistence_mase": mase(base["persistence"]),
+                 "seasonal_naive_mase": mase(np.nan_to_num(base["seasonal_naive"], nan=np.nanmean(ytr)))}
 
             def obj(trial):
                 m = XGBRegressor(n_estimators=trial.suggest_int("n_estimators", 100, 600),

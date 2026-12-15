@@ -11,3 +11,4 @@ scikit-learn==1.7.2
 xgboost==3.4.1               # step 9 engines (added 2026-12-15)
 optuna==5.1.0
 statsmodels==0.15.0
+scikit-survival==0.26.0

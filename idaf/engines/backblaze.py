@@ -142,3 +142,59 @@ def calibrate(dev_json: Path, horizons=(7, 14, 30), out: Path | None = None) -> 
         if out:
             out.write_text(json.dumps(res, indent=1))
     return res
+
+
+SURV_CAP = 60          # days; survival times are administratively censored here [development choice]
+
+
+def survival_sample(split: str, cols: list[str], far_frac: float):
+    """Drive-days with time to failure: time = last observed day of the drive in this split minus
+    the day, event = the drive fails on that last day. Rows whose event falls within SURV_CAP days
+    are all kept; the others are sampled at far_frac by the same hash as sample()."""
+    sel = ", ".join(f'CAST("{c}" AS FLOAT) AS "{c}"' for c in cols)
+    q = f"""with d as (select *, max(date) over (partition by serial_number) as last_date
+                       from '{DD}/split={split}/*.parquet')
+            select {sel}, cast(last_date - date as integer) as t,
+                   (failure_date is not null and failure_date = last_date) as e from d
+            where ((failure_date is not null and failure_date = last_date and last_date - date < {SURV_CAP})
+                   or (hash(serial_number || cast(date as varchar) || '{SEED}') % 1000000) < {int(far_frac * 1e6)})"""
+    con = duckdb.connect()
+    con.execute("set memory_limit='4GB'; set threads=2")
+    df = con.execute(q).df()
+    t = np.minimum(df["t"].to_numpy(), SURV_CAP)
+    e = df["e"].to_numpy().astype(bool) & (df["t"].to_numpy() < SURV_CAP)
+    return df[cols].to_numpy(np.float32), t, e
+
+
+def survival_run(horizons=(7, 14, 30), out: Path | None = None, n_estimators: int = 200,
+                 max_samples: int = 20000, min_samples_leaf: int = 50) -> dict:
+    """Random Survival Forest variant (validation only): one forest for all horizons; risk for
+    horizon h is 1 - S(h | x). Scored on the same validation sample and metric as run(). Fixed
+    hyperparameters (not tuned): RSF is too slow for 50 Optuna trials here. Training rows are
+    case-enriched and unweighted, which shifts the baseline hazard but not the ranking that
+    recall at 1 % false alarms depends on; probabilities come from the calibrator instead."""
+    from sksurv.ensemble import RandomSurvivalForest
+    from sksurv.util import Surv
+    cols = feature_columns()
+    t0 = time.time()
+    Xtr, ttr, etr = survival_sample("train", cols, 0.002)
+    rsf = RandomSurvivalForest(n_estimators=n_estimators, max_samples=max_samples,
+                               min_samples_leaf=min_samples_leaf, max_features="sqrt", n_jobs=2,
+                               random_state=SEED, low_memory=False)
+    rsf.fit(np.nan_to_num(Xtr, nan=-1), Surv.from_arrays(etr, ttr))
+    res = {"note": "validation period only; development figures, not E2 results",
+           "model": {"n_estimators": n_estimators, "max_samples": max_samples,
+                     "min_samples_leaf": min_samples_leaf, "cap_days": SURV_CAP, "tuned": False},
+           "train_rows": len(ttr), "train_events": int(etr.sum()), "fit_seconds": round(time.time() - t0, 1)}
+    times = rsf.unique_times_
+    for h in horizons:
+        Xva, yva = sample("val", h, 0.10, cols)
+        col = int(np.searchsorted(times, h - 1, side="right")) - 1      # S at day h-1: fails within h days
+        risk = np.empty(len(yva))
+        for i in range(0, len(yva), 50000):
+            S = rsf.predict_survival_function(np.nan_to_num(Xva[i:i + 50000], nan=-1), return_array=True)
+            risk[i:i + 50000] = 1 - S[:, max(col, 0)]
+        res[f"h{h}"] = {"val_rows": len(yva), "val_pos": int(yva.sum()), **metrics(yva, risk)}
+        if out:
+            out.write_text(json.dumps(res, indent=1))
+    return res
