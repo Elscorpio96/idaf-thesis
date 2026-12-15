@@ -220,7 +220,7 @@ Failed during validation and fixed (verified on compressed runs unless noted):
 
 Open:
 
-1. Labels of a damaged replica do not end when it stops existing: a user overwrites or deletes the file, or HDFS drops the replica after a read finds it bad (pilot 3: 7 of 21). Fix before step 10.
+1. Labels of a damaged replica do not end when it stops existing: a user overwrites or deletes the file, or HDFS drops the replica after a read finds it bad (pilot 3: 7 of 21). Fixed after the merge (15 Dec) in a follow-up PR: `idaf_data/idaf_tb/lifecycle.py`; outputs `validate_pilot-*_lifetimes.json`. All 7 unseen replicas in pilot 3 and the 1 in pilot 2 are now explained by the NameNode logs.
 2. Memory check incomplete: IDAF services are not built, so "5 DataNodes plus IDAF in 16 GB" is
    not yet shown. About 11 GiB is free for them.
 3. Fix 2 (gradual node-failure drive timing) has not run in real time; fixes 1 and 8 and compound_fault_masked_corruption passed in pilot 3.

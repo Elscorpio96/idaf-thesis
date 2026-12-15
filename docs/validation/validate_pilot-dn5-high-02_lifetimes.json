@@ -1,0 +1,436 @@
+{
+ "run_id": "pilot-dn5-high-02",
+ "time_scale": 1.0,
+ "attacker_ip": "172.30.0.51",
+ "attacker_container_ip_known": true,
+ "scenarios": {
+  "pilot-dn5-high-02-i01": {
+   "scenario": "accidental_corruption",
+   "intensity": "high",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "corrupted_replica_count": {
+     "pass": true,
+     "detail": "10 (expected 10)"
+    },
+    "bits_per_replica": {
+     "pass": true
+    },
+    "on_degrading_node": {
+     "pass": true
+    },
+    "class_accidental": {
+     "pass": true
+    }
+   }
+  },
+  "pilot-dn5-high-02-i02": {
+   "scenario": "silent_tampering",
+   "intensity": "1_block",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "tampered_replica_count": {
+     "pass": true,
+     "detail": "1 (expected 1)"
+    },
+    "bits_per_replica": {
+     "pass": true,
+     "detail": [
+      8
+     ]
+    },
+    "on_target_node": {
+     "pass": true
+    }
+   }
+  },
+  "pilot-dn5-high-02-i03": {
+   "scenario": "mass_deletion",
+   "intensity": "slow",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_deleted_present": {
+     "pass": true,
+     "detail": 17
+    },
+    "file_deleted_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "17/17"
+    },
+    "files_deleted": {
+     "pass": true,
+     "detail": 17
+    },
+    "block_deleted_per_replica": {
+     "pass": true,
+     "detail": 51
+    },
+    "slow_at_most_config": {
+     "pass": true,
+     "detail": 17
+    }
+   }
+  },
+  "pilot-dn5-high-02-i04": {
+   "scenario": "malicious_insertion",
+   "intensity": "10pct",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "records_inserted_present": {
+     "pass": true,
+     "detail": 3
+    },
+    "records_inserted_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "3/3"
+    },
+    "records_inserted_write_in_audit": {
+     "pass": true,
+     "detail": "3/3"
+    },
+    "rows_inserted_positive": {
+     "pass": true,
+     "detail": [
+      3524,
+      2002,
+      3032
+     ]
+    },
+    "block_inserted_present": {
+     "pass": true,
+     "detail": 9
+    }
+   }
+  },
+  "pilot-dn5-high-02-i05": {
+   "scenario": "network_fault",
+   "intensity": "loss_20pct",
+   "mode": "gradual",
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "loss_applied": {
+     "pass": true,
+     "detail": [
+      [
+       20.0,
+       "iptables"
+      ],
+      [
+       20,
+       "iptables"
+      ],
+      [
+       0,
+       "cleared"
+      ]
+     ]
+    },
+    "loss_cleared_at_end": {
+     "pass": true
+    },
+    "datanode_network_errors_during_fault": {
+     "pass": true,
+     "detail": 0,
+     "note": "informational: loss effect is not independently asserted"
+    }
+   }
+  },
+  "pilot-dn5-high-02-i06": {
+   "scenario": "node_failure",
+   "intensity": "one_node",
+   "mode": "sudden",
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "down_and_up_per_target": {
+     "pass": true
+    },
+    "dn1_down_in_metrics": {
+     "pass": true,
+     "detail": "34/34 samples down"
+    }
+   }
+  },
+  "pilot-dn5-high-02-i07": {
+   "scenario": "compound_fault_masked_corruption",
+   "intensity": "high",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_modified_present": {
+     "pass": true,
+     "detail": 1
+    },
+    "file_modified_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "1/1"
+    },
+    "file_modified_write_in_audit": {
+     "pass": true,
+     "detail": "1/1"
+    },
+    "files_overwritten_in_range": {
+     "pass": true,
+     "detail": "1 (expected 1-1)"
+    },
+    "block_overwritten_per_replica": {
+     "pass": true,
+     "detail": 3
+    },
+    "corrupted_replica_count": {
+     "pass": true,
+     "detail": "10 (expected 10)"
+    },
+    "bits_per_replica": {
+     "pass": true
+    },
+    "on_degrading_node": {
+     "pass": true
+    },
+    "class_accidental": {
+     "pass": true
+    },
+    "malicious_part_class": {
+     "pass": true
+    }
+   }
+  },
+  "pilot-dn5-high-02-i08": {
+   "scenario": "unauthorized_overwrite",
+   "intensity": "bulk",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_modified_present": {
+     "pass": true,
+     "detail": 30
+    },
+    "file_modified_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "30/30"
+    },
+    "file_modified_write_in_audit": {
+     "pass": true,
+     "detail": "30/30"
+    },
+    "files_overwritten_in_range": {
+     "pass": true,
+     "detail": "30 (expected 2-30)"
+    },
+    "block_overwritten_per_replica": {
+     "pass": true,
+     "detail": 105
+    }
+   }
+  },
+  "pilot-dn5-high-02-i09": {
+   "scenario": "ransomware_rewrite",
+   "intensity": "burst",
+   "mode": null,
+   "pass": true,
+   "checks": {
+    "start_and_end_labelled": {
+     "pass": true
+    },
+    "file_encrypted_present": {
+     "pass": true,
+     "detail": 14
+    },
+    "file_encrypted_seen_in_audit_from_attacker_ip": {
+     "pass": true,
+     "detail": "14/14"
+    },
+    "file_encrypted_write_in_audit": {
+     "pass": true,
+     "detail": "14/14"
+    },
+    "burst_inside_first_window": {
+     "pass": true,
+     "detail": "last 6965.0s vs 6996.0s"
+    }
+   }
+  }
+ },
+ "scenarios_passed": "9/9",
+ "labels": {
+  "windows": 121,
+  "windows_with_incident": 52,
+  "planned_incident_minutes": 50,
+  "damage_events": 231,
+  "damage_fields_complete": true,
+  "damage_events_inside_incident_window": "231/231",
+  "damaged_blocks": 90,
+  "damaged_blocks_not_in_start_map": 79,
+  "block_map_used": "union",
+  "damaged_blocks_not_in_block_map": 0,
+  "cls_counts": {
+   "accidental": 20,
+   "malicious": 211
+  },
+  "block_windows": 722612,
+  "block_windows_at_risk": 4711,
+  "at_risk_causes": {
+   "block_overwritten": 1500,
+   "low_replicas": 2047,
+   "block_corrupted": 534,
+   "block_deleted": 510,
+   "block_tampered": 30,
+   "block_inserted": 90
+  },
+  "timeline_blocks": 8121,
+  "damaged_blocks_not_in_timeline": 0,
+  "damaged_replica_end_per_namenode_logs": {
+   "block_corrupted:reported_bad": 18,
+   "block_corrupted:file_overwritten": 2,
+   "block_tampered:reported_bad": 1,
+   "block_deleted:file_deleted": 51,
+   "block_inserted:file_overwritten": 9,
+   "block_overwritten:file_overwritten": 150
+  },
+  "with_lifetimes": {
+   "block_windows": 196771,
+   "block_windows_at_risk": 1229,
+   "at_risk_causes": {
+    "block_overwritten": 577,
+    "block_corrupted": 244,
+    "block_deleted": 388,
+    "block_tampered": 2,
+    "block_inserted": 18
+   }
+  },
+  "incidents_with_label_events": 9
+ },
+ "emulator": {
+  "records": 594,
+  "value_mismatch": 0,
+  "filled_records": 9,
+  "day_mismatch": 0,
+  "role_mismatch": 0,
+  "serial_mismatch": 0,
+  "records_while_container_down": 0,
+  "last_day_per_node": {
+   "dn1": -1,
+   "dn2": -1,
+   "dn3": -1,
+   "dn4": -1,
+   "dn5": -1
+  },
+  "drives": {
+   "dn1": [
+    "ZL2CJ0NY",
+    "ST14000NM001G",
+    "healthy"
+   ],
+   "dn2": [
+    "2GHEEP0D",
+    "WDC WUH722222ALE6L4",
+    "healthy"
+   ],
+   "dn3": [
+    "8HJ4T08H",
+    "HGST HUH721212ALE604",
+    "failing"
+   ],
+   "dn4": [
+    "88R0A07QF97G",
+    "TOSHIBA MG07ACA14TA",
+    "healthy"
+   ],
+   "dn5": [
+    "6280A0K0FVKG",
+    "TOSHIBA MG08ACA16TA",
+    "healthy"
+   ]
+  }
+ },
+ "timing": {
+  "file_deleted_vs_audit_delete_s": {
+   "p0": -0.002,
+   "p50": -0.001,
+   "p95": -0.001,
+   "p100": -0.001
+  },
+  "workload_op_end_vs_audit_s": {
+   "p0": -0.269,
+   "p50": -0.001,
+   "p95": -0.001,
+   "p100": -0.0
+  },
+  "workload_ops_matched": 14971,
+  "audit_line_to_collector_s": {
+   "p0": 0.0,
+   "p50": 0.101,
+   "p95": 0.191,
+   "p100": 0.203
+  },
+  "daemon_line_to_collector_s": {
+   "p0": 0.0,
+   "p50": 0.001,
+   "p95": 0.002,
+   "p100": 1.062
+  },
+  "incident_start_minus_planned_s": {
+   "p0": 0.0,
+   "p50": 0.0,
+   "p95": 0.0,
+   "p100": 0.0
+  },
+  "incident_end_minus_planned_s": {
+   "p0": 0.0,
+   "p50": 0.0,
+   "p95": 0.197,
+   "p100": 0.226
+  }
+ },
+ "kafka": {
+  "skipped": "no kafka dump"
+ },
+ "integrity": {
+  "damaged_replicas": 21,
+  "changed": 13,
+  "differs_from_peer": 14,
+  "unseen_after": 7,
+  "removed_replicas": 201,
+  "gone": 201,
+  "still_seen": 0,
+  "unseen_after_ended_reported_bad": 6,
+  "unseen_after_ended_file_overwritten": 1,
+  "hdfs_reported_bad_on_read": "19/21",
+  "hdfs_reports_not_in_labels": 0,
+  "overwritten_replicas": 150,
+  "scan_revisit_interval_s": {
+   "p0": 29.778,
+   "p50": 269.829,
+   "p95": 359.875,
+   "p100": 840.154
+  },
+  "damaged_within_one_revisit_of_run_end": 0
+ }
+}

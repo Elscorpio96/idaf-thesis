@@ -18,7 +18,7 @@ def jl(p: Path) -> list[dict]:
     return [json.loads(x) for x in open(p) if x.strip()] if p.exists() else []
 
 
-def label_check(labels: list[dict], replica: list[dict], grace_s: float = 120.0) -> dict:
+def label_check(labels: list[dict], replica: list[dict], grace_s: float = 120.0, timeline: dict | None = None) -> dict:
     """Do the replica hashes the collectors observed agree with the label log?
 
     tampered/corrupted replica: seen with a hash before the event and a different one after it
@@ -44,6 +44,12 @@ def label_check(labels: list[dict], replica: list[dict], grace_s: float = 120.0)
             after = [h for t, h in obs if t > e["t_s"]]
             if not after:
                 out["unseen_after"] += 1
+                if timeline is not None:
+                    # did the replica stop existing before a scan could reach it? (lifecycle.py)
+                    from idaf_data.idaf_tb.lifecycle import replica_end
+                    end = replica_end(timeline, e["block_id"], e["node"], e["t_s"])
+                    k = f"unseen_after_ended_{end[1]}" if end else "unseen_after_unexplained"
+                    out[k] = out.get(k, 0) + 1
                 continue
             if before and after[0] != before[-1]:
                 out["changed"] += 1
