@@ -8,3 +8,5 @@ pytest==9.1.1
 confluent-kafka==2.16.2     # testbed telemetry (added 2026-12-12)
 scipy==1.16.3               # analysis plan statistics (added 2026-12-15)
 scikit-learn==1.7.2
+xgboost==3.4.1               # step 9 engines (added 2026-12-15)
+optuna==5.1.0

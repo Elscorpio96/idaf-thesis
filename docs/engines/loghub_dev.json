@@ -1,0 +1,43 @@
+{
+ "rows": {
+  "train": 345036,
+  "val": 115012
+ },
+ "anomaly_rate": {
+  "train": 0.0323386545172098,
+  "val": 0.03477897958473898
+ },
+ "templates": 47,
+ "rule_unseen_template": {
+  "pr_auc": 0.1868012903001426,
+  "roc_auc": 0.57875,
+  "recall_at_1pct_fpr": 0.1575,
+  "fpr_at_90pct_recall": 1.0
+ },
+ "isolation_forest": {
+  "best_params": {
+   "n_estimators": 385,
+   "max_samples": 4064,
+   "max_features": 0.9469368849042705
+  },
+  "pr_auc": 0.607477201815748,
+  "roc_auc": 0.980005398065074,
+  "recall_at_1pct_fpr": 0.36025,
+  "fpr_at_90pct_recall": 0.018268295319424928
+ },
+ "xgboost": {
+  "best_params": {
+   "n_estimators": 204,
+   "max_depth": 8,
+   "learning_rate": 0.13704647698651742,
+   "subsample": 0.9431171118281007,
+   "colsample_bytree": 0.6246688704456744
+  },
+  "pr_auc": 0.9999952765453257,
+  "roc_auc": 0.9999998288473319,
+  "recall_at_1pct_fpr": 1.0,
+  "fpr_at_90pct_recall": 0.0
+ },
+ "seconds": 1047.2,
+ "note": "validation split only (time split); development figures, not E1 results"
+}

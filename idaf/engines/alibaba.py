@@ -1,0 +1,117 @@
+"""Availability engine, resource part: usage forecasting on Alibaba cluster-trace-v2018 (build step 9,
+experiment E2 preparation). Alibaba is used for resource forecasting only (no failure labels).
+
+Development only: fitted on days 0-5 and scored on day 6 (validation); days 7-8 (test) are not
+read here.
+
+Task: forecast a machine's CPU and memory utilisation (%) `h` minutes ahead from data up to the
+forecast origin (rolling origin, one origin per minute of the validation day). h = 30 minutes is the
+testbed's run-scale horizon; 10 minutes is reported alongside [development choice, recorded in
+docs/engines/README.md].
+
+Metric: MASE, the mean absolute error divided by the in-sample one-step naive MAE of the same
+machine on the training days (Hyndman and Koehler 2006, from memory, verify before citing),
+averaged over machines. Baselines: persistence (last value) and seasonal naive (value one day
+before the target time). Model: XGBoost on lagged features, Optuna 50 trials, objective MASE.
+The model predicts the change from the last observed value (target y[t+h] - y[t], features taken
+relative to y[t]), so it learns dynamics shared by machines rather than each machine's level; a
+first version that predicted the level was worse than persistence on validation (15 Dec 2026).
+"""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import optuna
+import pandas as pd
+from xgboost import XGBRegressor
+
+SEED = 20261215
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data" / "processed" / "alibaba_v2018" / "machine_usage_1min"
+LAGS = [0, 1, 2, 5, 10, 15, 30, 45, 60]
+DAY = 1440
+
+
+def load() -> pd.DataFrame:
+    d = pd.concat([pd.read_parquet(DATA / f"split={s}.parquet") for s in ("train", "val")])
+    return d.sort_values(["machine_id", "minute"])
+
+
+def series(d: pd.DataFrame, col: str) -> dict[str, np.ndarray]:
+    """Per machine, a dense array over minutes 0..8639 (val end); gaps forward-filled (already
+    flagged upstream), leading gaps left NaN."""
+    out = {}
+    for m, g in d.groupby("machine_id"):
+        s = pd.Series(g[col].to_numpy(float), index=g.minute.to_numpy()).reindex(range(0, 8640)).ffill()
+        out[m] = s.to_numpy()
+    return out
+
+
+def rows(s: np.ndarray, origins: np.ndarray, h: int):
+    X = [s[origins - L] for L in LAGS]
+    X += [pd.Series(s).rolling(w, min_periods=1).mean().to_numpy()[origins] for w in (15, 60)]
+    X += [pd.Series(s).rolling(60, min_periods=2).std().to_numpy()[origins]]
+    X += [np.where(origins + h - DAY >= 0, s[np.clip(origins + h - DAY, 0, None)], np.nan)]
+    X += [(origins + h) % DAY]
+    X = np.column_stack(X).astype(np.float32)
+    rel = list(range(1, len(LAGS) + 2)) + [len(LAGS) + 3]     # lags, rolling means, seasonal value
+    X[:, rel] -= X[:, :1]                                      # relative to the level y[t] (column 0)
+    return X, s[origins + h]
+
+
+def run(h_list=(10, 30), cols=("cpu", "mem"), n_trials: int = 50, out: Path | None = None) -> dict:
+    d = load()
+    res = {"note": "validation day only; development figures, not E2 results", "machines": int(d.machine_id.nunique())}
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    for col in cols:
+        S = series(d, col)
+        scale = {m: np.nanmean(np.abs(np.diff(s[:7200]))) for m, s in S.items()}
+        for h in h_list:
+            t0 = time.time()
+            tr_o = np.arange(DAY, 7200 - h, 5)                 # training origins, targets inside days 0-5
+            va_o = np.arange(7200, 8640 - h)                   # validation origins (every minute)
+            Xtr, ytr, Xva, yva, mva, base = [], [], [], [], [], {"persistence": [], "seasonal_naive": []}
+            for m, s in S.items():
+                if not np.isfinite(scale[m]) or scale[m] == 0:
+                    continue
+                a, b = rows(s, tr_o, h)
+                ok = np.isfinite(b)
+                Xtr.append(a[ok]); ytr.append(b[ok])
+                a, b = rows(s, va_o, h)
+                ok = np.isfinite(b) & np.isfinite(a[:, 0])
+                Xva.append(a[ok]); yva.append(b[ok]); mva += [m] * int(ok.sum())
+                base["persistence"].append(a[ok][:, 0])
+                base["seasonal_naive"].append(a[ok][:, 0] + a[ok][:, len(LAGS) + 3])
+            Xtr, ytr, Xva, yva = map(np.concatenate, (Xtr, ytr, Xva, yva))
+            mva = np.array(mva)
+            sc = np.array([scale[m] for m in mva])
+
+            def mase(pred):
+                err = pd.Series(np.abs(pred - yva) / sc).groupby(mva).mean()
+                return float(err.mean())
+            r = {"rows": {"train": len(ytr), "val": len(yva)},
+                 "persistence_mase": mase(np.concatenate(base["persistence"])),
+                 "seasonal_naive_mase": mase(np.nan_to_num(np.concatenate(base["seasonal_naive"]),
+                                                           nan=np.nanmean(ytr)))}
+
+            def obj(trial):
+                m = XGBRegressor(n_estimators=trial.suggest_int("n_estimators", 100, 600),
+                                 max_depth=trial.suggest_int("max_depth", 3, 10),
+                                 learning_rate=trial.suggest_float("learning_rate", 0.01, 0.3, log=True),
+                                 subsample=trial.suggest_float("subsample", 0.5, 1.0),
+                                 colsample_bytree=trial.suggest_float("colsample_bytree", 0.5, 1.0),
+                                 objective="reg:absoluteerror", random_state=SEED, n_jobs=2, tree_method="hist")
+                m.fit(Xtr, ytr - Xtr[:, 0])
+                return mase(Xva[:, 0] + m.predict(Xva))
+            st = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=SEED))
+            st.optimize(obj, n_trials=n_trials)
+            r["xgboost_mase"] = st.best_value
+            r["xgboost_best_params"] = st.best_params
+            r["seconds"] = round(time.time() - t0, 1)
+            res[f"{col}_h{h}"] = r
+            if out:
+                out.write_text(json.dumps(res, indent=1))
+    return res
