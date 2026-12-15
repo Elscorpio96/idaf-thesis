@@ -251,8 +251,14 @@ def check_scenarios(r: Run, ip: str | None) -> dict:
             need("loss_cleared_at_end", fl and fl[-1].get("loss_pct") == 0)
             if loss >= 100:
                 st = [m for m in metrics if m.get("source") == "jmx" and m.get("node") == "namenode" and start + 40 < m["t_epoch"] < end]
-                need("namenode_sees_stale_node", any((m.get("NumStaleDataNodes") or 0) > 0 or (m.get("NumDeadDataNodes") or 0) > 0 for m in st),
-                     max([m.get("NumStaleDataNodes") or 0 for m in st] or [None]))
+                # The NameNode recounts stale nodes only every heartbeat recheck interval (5 min by
+                # default), so a partition shorter than that can end before any recount. The
+                # DataNode's own log is the second source: failed heartbeats to the NameNode.
+                nn_stale = any((m.get("NumStaleDataNodes") or 0) > 0 or (m.get("NumDeadDataNodes") or 0) > 0 for m in st)
+                hb = heartbeat_failures(r.d / "logs" / inc["targets"][0] / "daemon.log", start, end + 30)
+                need("namenode_sees_stale_node", nn_stale or hb > 0,
+                     {"namenode_stale_or_dead": nn_stale, "datanode_heartbeat_failures": hb,
+                      "max_stale": max([m.get("NumStaleDataNodes") or 0 for m in st] or [None])})
             else:
                 dn = inc["targets"][0]
                 win = [m for m in metrics if m.get("node") == dn and m.get("source") == "jmx" and start <= m["t_epoch"] <= end]
@@ -262,6 +268,27 @@ def check_scenarios(r: Run, ip: str | None) -> dict:
                     if win and prev else None, "note": "informational: loss effect is not independently asserted"}
         out[iid] = {"scenario": sc, "intensity": inten, "mode": inc.get("mode"), "pass": ok, "checks": checks}
     return out
+
+
+HB_FAIL = ("IOException in offerService", "Retrying connect to server: namenode")
+
+
+def heartbeat_failures(log: Path, start_epoch: float, end_epoch: float) -> int:
+    """DataNode log lines showing failed contact with the NameNode between two epoch times
+    (log timestamps are UTC, 'YYYY-MM-DD HH:MM:SS,mmm')."""
+    import datetime as _dt
+    if not log.exists():
+        return 0
+    n = 0
+    for line in open(log, errors="replace"):
+        if not any(k in line for k in HB_FAIL):
+            continue
+        try:
+            t = _dt.datetime.strptime(line[:23], "%Y-%m-%d %H:%M:%S,%f").replace(tzinfo=_dt.timezone.utc).timestamp()
+        except ValueError:
+            continue
+        n += start_epoch <= t <= end_epoch
+    return n
 
 
 def load_block_map(d: Path) -> dict:
