@@ -25,3 +25,21 @@ def test_alibaba_rows_use_only_the_past_and_one_day_back():
     assert (lags <= origins[:, None]).all()        # no lag reaches past the forecast origin
     seasonal = cur + X[:, len(alibaba.LAGS) + 3]
     assert seasonal.tolist() == [7230 - 1440, 8030 - 1440]
+
+
+def test_calibration_crossfit_improves_miscalibrated_scores():
+    import numpy as np
+    from idaf.engines import calibration as C
+    rng = np.random.default_rng(0)
+    n = 20000
+    p_true = rng.uniform(0, 0.2, n)
+    y = (rng.uniform(size=n) < p_true).astype(int)
+    raw = np.sqrt(p_true)                                   # monotone but miscalibrated
+    fold = C.group_fold(np.arange(n), 1)
+    r = C.report(raw, y, fold)
+    assert r["platt"]["ece_10_equal_mass"] < r["raw"]["ece_10_equal_mass"]
+    assert r["isotonic"]["brier"] < r["raw"]["brier"]
+    assert abs(C.ece(y, p_true) ) < 0.01
+    w = np.where(y == 1, 1.0, 10.0)                         # weights shift the base rate
+    assert C.scores(y, p_true, w)["base_rate"] < y.mean()
+    assert set(np.unique(fold)) == {0, 1}

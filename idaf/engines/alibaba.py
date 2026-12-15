@@ -115,3 +115,75 @@ def run(h_list=(10, 30), cols=("cpu", "mem"), n_trials: int = 50, out: Path | No
             if out:
                 out.write_text(json.dumps(res, indent=1))
     return res
+
+
+ARIMA_ORDERS = [(1, 1, 0), (2, 1, 0), (0, 1, 1), (1, 1, 1)]
+ARIMA_FIT_DAYS = 2
+
+
+def _arima_forecasts(s: np.ndarray, origins: np.ndarray, h: int):
+    """Fit ARIMA orders on the last ARIMA_FIT_DAYS training days (minutes up to 7200), pick the
+    lowest AIC, then filter the whole series with the fitted parameters and return the h-step
+    forecast made at each origin: Z T^h a(t|t), using only data up to the origin."""
+    import warnings
+    from statsmodels.tsa.statespace.sarimax import SARIMAX
+    fit_y = s[7200 - ARIMA_FIT_DAYS * DAY:7200]
+    best = None
+    for order in ARIMA_ORDERS:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            try:
+                r = SARIMAX(fit_y, order=order, trend="n").fit(disp=False, maxiter=100)
+            except Exception:                                    # noqa: BLE001
+                continue
+        if np.isfinite(r.aic) and (best is None or r.aic < best[1].aic):
+            best = (order, r)
+    if best is None:
+        return None, None
+    order, r = best
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        full = r.apply(s[:int(origins.max()) + 1])
+    fr = full.filter_results
+    T = np.asarray(fr.transition[:, :, 0]); Z = np.asarray(fr.design[:, :, 0])
+    a = fr.filtered_state[:, origins]                           # state given data up to the origin
+    return (Z @ np.linalg.matrix_power(T, h) @ a).ravel(), order
+
+
+def arima_baseline(h_list=(10, 30), cols=("cpu", "mem"), out: Path | None = None) -> dict:
+    """ARIMA baseline on the same validation rows and MASE as run(); persistence is recomputed as
+    a check that the rows match alibaba_dev.json."""
+    from collections import Counter
+    d = load()
+    res = {"note": "validation day only; development figures, not E2 results",
+           "orders": [list(o) for o in ARIMA_ORDERS], "fit_days": ARIMA_FIT_DAYS}
+    for col in cols:
+        S = series(d, col)
+        scale = {m: np.nanmean(np.abs(np.diff(s[:7200]))) for m, s in S.items()}
+        for h in h_list:
+            t0 = time.time()
+            va_o = np.arange(7200, 8640 - h)
+            err_a, err_p, mids, chosen, failed = [], [], [], Counter(), 0
+            for m, s in S.items():
+                if not np.isfinite(scale[m]) or scale[m] == 0:
+                    continue
+                a, b = rows(s, va_o, h)
+                ok = np.isfinite(b) & np.isfinite(a[:, 0])
+                if not ok.any():
+                    continue
+                f, order = _arima_forecasts(s, va_o, h)
+                if f is None:                                    # fall back to persistence
+                    f, order, failed = a[:, 0], None, failed + 1
+                chosen[str(order)] += 1
+                err_a.append(np.abs(f[ok] - b[ok]) / scale[m])
+                err_p.append(np.abs(a[ok][:, 0] - b[ok]) / scale[m])
+                mids += [m] * int(ok.sum())
+            mids = np.array(mids)
+            mase = lambda e: float(pd.Series(np.concatenate(e)).groupby(mids).mean().mean())  # noqa: E731
+            res[f"{col}_h{h}"] = {"val_rows": len(mids), "persistence_mase": mase(err_p),
+                                  "arima_mase": mase(err_a), "orders_chosen": dict(chosen),
+                                  "fit_failures_persistence_used": failed,
+                                  "seconds": round(time.time() - t0, 1)}
+            if out:
+                out.write_text(json.dumps(res, indent=1))
+    return res

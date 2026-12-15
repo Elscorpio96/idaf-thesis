@@ -103,3 +103,29 @@ def run(n_trials: int = 50, out: Path | None = None) -> dict:
     if out:
         out.write_text(json.dumps(res, indent=1))
     return res
+
+
+def calibrate(dev_json: Path, out: Path | None = None) -> dict:
+    """Calibration check (validation only): refit Isolation Forest and XGBoost with the tuned
+    parameters from loghub_dev.json, then cross-fit Platt and isotonic calibrators inside the
+    validation split, two folds by block id (one session per block)."""
+    from idaf.engines import calibration as C
+    dev = json.loads(Path(dev_json).read_text())
+    d = load()
+    n_t = int(max(e.max() for e in d.events)) + 1
+    X, y = features(d, n_t), d.label.to_numpy().astype(int)
+    tr, va = (d.split_time == "train").to_numpy(), (d.split_time == "val").to_numpy()
+    fold = C.group_fold(d.block_id[va], SEED)
+    res = {"note": "validation split only (time split); development figures, not E1 results",
+           "folds": "2, by block id"}
+    m = IsolationForest(**dev["isolation_forest"]["best_params"], random_state=SEED, n_jobs=2).fit(X[tr & (y == 0)])
+    s = -m.score_samples(X[va])
+    res["isolation_forest"] = {"check_pr_auc": pr_auc(y[va], s), **C.report(s, y[va], fold, prob_input=False)}
+    pos_w = float((y[tr] == 0).sum() / max(1, (y[tr] == 1).sum()))
+    m = XGBClassifier(**dev["xgboost"]["best_params"], scale_pos_weight=pos_w, random_state=SEED,
+                      n_jobs=2, tree_method="hist").fit(X[tr], y[tr])
+    p = m.predict_proba(X[va])[:, 1]
+    res["xgboost"] = {"check_pr_auc": pr_auc(y[va], p), **C.report(p, y[va], fold)}
+    if out:
+        out.write_text(json.dumps(res, indent=1))
+    return res

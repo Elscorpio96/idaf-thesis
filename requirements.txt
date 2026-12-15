@@ -10,3 +10,4 @@ scipy==1.16.3               # analysis plan statistics (added 2026-12-15)
 scikit-learn==1.7.2
 xgboost==3.4.1               # step 9 engines (added 2026-12-15)
 optuna==5.1.0
+statsmodels==0.15.0
