@@ -117,4 +117,12 @@ thresholds are learned on training and validation runs and logged before the tes
 
 ## Changes
 
-None yet.
+- **16 December 2026 (before any test run; added analysis, H1 unchanged).** Development features
+  on four training runs showed that integrity signals (replica hashes that disagree, replica
+  changes with no audit write) appear only after a block is damaged, and those windows are mostly
+  labelled not at risk under the H1 label, which looks only forward. H1 and its label stay exactly
+  as registered. An **exploratory secondary analysis** is added, deciding no hypothesis: the same
+  H1 comparison (same items, scores, baselines and test) against the label "at risk, or damaged
+  now", where damaged now means a tampered or corrupted replica that HDFS still holds at the window
+  start, or a block carrying inserted records (`damaged_now` in `idaf/features/idaf_tb.py`). It is
+  reported as exploratory.
