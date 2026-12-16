@@ -89,6 +89,9 @@ def main():
     ap.add_argument("--force", action="store_true", help="overwrite an existing run directory")
     ap.add_argument("--no-kafka", action="store_true", help="telemetry only to JSONL files, no broker")
     ap.add_argument("--no-emulator", action="store_true", help="run without the disk-health emulator (tooling checks only)")
+    ap.add_argument("--idaf-models", default=None, help="run the live IDAF service with these fit_all models (needs Kafka)")
+    ap.add_argument("--policy", default=None, choices=["reactive", "checksum_only", "idaf"],
+                    help="response policy for the live service (default: the plan's policy, else reactive)")
     a = ap.parse_args()
 
     plan = json.load(open(a.plan))
@@ -162,6 +165,16 @@ def main():
         (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
         emu.start()
 
+    svc = None
+    if a.idaf_models:
+        if not kafka:
+            sys.exit("--idaf-models needs Kafka")
+        policy = a.policy or plan.get("policy") or "reactive"
+        meta["idaf_service"] = {"models": str(Path(a.idaf_models).resolve()), "policy": policy}
+        (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
+        svc = subprocess.Popen([sys.executable, "-m", "idaf.service.run_live", "--run-dir", str(run_dir),
+                                "--models", str(Path(a.idaf_models).resolve()), "--kafka", kafka, "--policy", policy],
+                               cwd=str(ROOT), stdout=open(run_dir / "idaf_service.log", "w"), stderr=subprocess.STDOUT)
     dexec("idaf-client", ["python3", "/opt/idaf/workload/generator.py", "run", "--config",
                           "/opt/idaf/run/run_config.json"], detach=True)
     print(f"[run] t0 {meta['t0_utc']}, {duration:.0f} s, {len(plan['incidents'])} incidents", flush=True)
@@ -190,6 +203,14 @@ def main():
         emu.stop()
     col.stop()
     meta["telemetry"] = bus.close()
+    if svc is not None:              # let the service drain the topics, then stop it
+        time.sleep(15)
+        svc.terminate()
+        try:
+            svc.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            svc.kill()
+        meta["idaf_service"]["returncode"] = svc.returncode
 
     for node in cl.nodes:   # every node back up before the final block map
         if not cl.running(node):

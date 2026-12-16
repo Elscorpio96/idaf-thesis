@@ -1,0 +1,46 @@
+import time
+from types import SimpleNamespace
+
+from idaf.service.policy import BOOST, NORMAL, RESTORE_S, Policy
+from idaf_data.idaf_tb.lifecycle import Timeline
+
+
+def _scorer():
+    tl = Timeline()
+    for b, p in (("blk_1", "/data/u01/a.csv"), ("blk_2", "/data/u01/b.csv")):
+        tl.feed(0.0, "allocate", (b, p))
+        for n in ("dn1", "dn2", "dn3"):
+            tl.feed(0.1, "stored", (b, n))
+    return SimpleNamespace(state=SimpleNamespace(tl=tl), thr={"I": 0.5}, node_thr=0.3, node=object(),
+                           node_latest={}, latest={"blk_1": {"I": 0.1, "t_s": 0}, "blk_2": {"I": 0.9, "t_s": 0}})
+
+
+def _run(name):
+    sc, done, log = _scorer(), [], []
+    pol = Policy(name, sc, lambda p, f: done.append((p, f)), log.append)
+    sc.node_latest["dn1"] = 0.8
+    pol.step(10.0)
+    sc.node_latest["dn1"] = 0.0
+    pol.step(20.0)
+    pol.step(20.0 + RESTORE_S)
+    pol.close()
+    return done, log
+
+
+def test_checksum_only_boosts_all_files_then_restores():
+    done, _ = _run("checksum_only")
+    assert ("/data/u01/a.csv", BOOST) in done and ("/data/u01/b.csv", BOOST) in done
+    assert ("/data/u01/a.csv", NORMAL) in done and ("/data/u01/b.csv", NORMAL) in done
+
+
+def test_idaf_holds_suspect_file():
+    done, log = _run("idaf")
+    assert ("/data/u01/a.csv", BOOST) in done
+    assert ("/data/u01/b.csv", 2) in done
+    assert not any(p == "/data/u01/b.csv" and f == BOOST for p, f in done)
+    assert any(e.get("reason", "").startswith("hold") for e in log)
+
+
+def test_reactive_does_nothing():
+    done, log = _run("reactive")
+    assert done == [] and log == []
