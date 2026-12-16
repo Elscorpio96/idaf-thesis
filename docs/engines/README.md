@@ -12,6 +12,17 @@ Outputs: `loghub_dev.json`, `backblaze_dev.json`, `alibaba_dev.json`; code in `i
 | Rule: template never seen in normal training sessions | 0.19 | 0.58 | 0.16 |
 | Isolation Forest (normal training sessions only) | 0.61 | 0.98 | 0.36 |
 | XGBoost (supervised, template counts and timing) | 1.00 | 1.00 | 1.00 |
+| DeepLog-style next-template LSTM (normal sessions only) | 0.85 | 0.95 | 0.85 |
+| LSTM autoencoder (normal sessions only) | 0.77 | 0.98 | 0.89 |
+
+The two LSTM rows (`loghub_lstm_dev.json`, `idaf/engines/loghub_lstm.py`, added 16 Dec 2026) are
+trained on a seeded sample of 60,000 normal training sessions, one seed, fixed hyperparameters
+(DeepLog: 2 x 64 units, window 10, from the paper, from memory; autoencoder: 64 units, sessions
+cut at 64 templates), not tuned, so they are not inflated by tuning on validation the way the
+Isolation Forest and XGBoost rows are. DeepLog's own rule (anomaly if a template falls outside the
+top 9 predictions) gives recall 0.39 at 0.12 % false positives. They run on CPU with Keras 3 and
+the JAX backend (PyTorch from PyPI needs CUDA libraries the container lacks), so Colab is not
+needed. Neither model sees inter-event timing.
 
 Supervised detection on HDFS_v1 is close to perfect because anomalous sessions differ in their
 template counts. HDFS_v1 labels system anomalies, not attacks (data card), so this checks the
@@ -109,6 +120,5 @@ statistics.
 
 ## Still to do in step 9
 
-LSTM autoencoder and DeepLog-style baseline (needs Colab: PyTorch does not run in the cloud
-container), and the node and resource
+The node and resource
 models on IDAF-TB training runs (step 10).

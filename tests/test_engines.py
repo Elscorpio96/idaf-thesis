@@ -43,3 +43,13 @@ def test_calibration_crossfit_improves_miscalibrated_scores():
     w = np.where(y == 1, 1.0, 10.0)                         # weights shift the base rate
     assert C.scores(y, p_true, w)["base_rate"] < y.mean()
     assert set(np.unique(fold)) == {0, 1}
+
+
+def test_deeplog_windows_pad_start():
+    import numpy as np
+    from idaf.engines.loghub_lstm import H, windows, pad
+    X, y, sid = windows([np.array([3, 4, 5])], n_t=7)
+    assert X.shape == (3, H) and list(y) == [3, 4, 5] and list(sid) == [0, 0, 0]
+    assert (X[0] == 7).all() and X[2, -2:].tolist() == [3, 4]
+    P = pad([np.array([0, 1])], n_t=7)
+    assert P[0, :3].tolist() == [1, 2, 0]

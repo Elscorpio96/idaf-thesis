@@ -12,3 +12,5 @@ xgboost==3.4.1               # step 9 engines (added 2026-12-15)
 optuna==5.1.0
 statsmodels==0.15.0
 scikit-survival==0.26.0
+jax[cpu]==0.12.1
+keras==3.16.0
