@@ -69,7 +69,44 @@ def tune(tr: pd.DataFrame, va: pd.DataFrame, cols: list[str], n_trials: int = 50
     return st.best_params, st.best_value
 
 
-def fit_all(tr: pd.DataFrame, va: pd.DataFrame, out: Path, n_trials: int = 50) -> dict:
+NODE_LABEL = "node_down_within_horizon"
+
+
+def load_nodes(feat_dir: Path, sets: tuple[str, ...]) -> pd.DataFrame:
+    if "test" in sets:
+        raise ValueError("test runs are not read during development")
+    fs = sorted(f for f in Path(feat_dir).glob("*_nodes.parquet") if f.name.split("-")[0] in sets)
+    return pd.concat([pd.read_parquet(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
+
+
+def node_cols(df: pd.DataFrame) -> list[str]:
+    return [c for c in df.columns if c not in {"run_id", "node", "window_start_s", NODE_LABEL}]
+
+
+def fit_node(tr: pd.DataFrame, va: pd.DataFrame, out: Path) -> dict:
+    """Node availability model A(node): will this DataNode go down within the horizon? Used by the
+    proactive policies (docs/policy_design.md). XGBoost with fixed parameters [development choice:
+    too few node failures per run to tune], isotonic calibration and a 1 % FPR alert threshold, both
+    on validation runs."""
+    import pickle
+    from sklearn.isotonic import IsotonicRegression
+    cols = node_cols(tr)
+    pos_w = float((tr[NODE_LABEL] == 0).sum() / max(1, tr[NODE_LABEL].sum()))
+    m = _xgb(dict(n_estimators=200, max_depth=3, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8), pos_w)
+    m.fit(tr[cols], tr[NODE_LABEL])
+    m.save_model(out / "node_xgb.json")
+    raw = m.predict_proba(va[cols])[:, 1]
+    iso = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(raw, va[NODE_LABEL])
+    with open(out / "node_calibrator.pkl", "wb") as fh:
+        pickle.dump(iso, fh)
+    p = iso.predict(raw)
+    y = va[NODE_LABEL].to_numpy()
+    return {"features": cols, "val_pr_auc_raw": pr_auc(y, raw) if 0 < y.sum() < len(y) else None,
+            "threshold": fuse.threshold_at_fpr(p, y), "val_positives": int(y.sum())}
+
+
+def fit_all(tr: pd.DataFrame, va: pd.DataFrame, out: Path, n_trials: int = 50,
+            nodes_tr: pd.DataFrame | None = None, nodes_va: pd.DataFrame | None = None) -> dict:
     """Fit I and A on training runs, tune on validation runs, calibrate, fuse, set thresholds, and
     write models and a JSON log to `out` (before any test run is opened)."""
     t0 = time.time()
@@ -104,6 +141,8 @@ def fit_all(tr: pd.DataFrame, va: pd.DataFrame, out: Path, n_trials: int = 50) -
     log["thresholds"] = {"fpr": fuse.ALERT_FPR, "R": fuse.threshold_at_fpr(r, y),
                          "I": fuse.threshold_at_fpr(i, y), "A": fuse.threshold_at_fpr(a, y)}
     log["calibration_check"] = {k: C.scores(y, v) for k, v in cal.items()}
+    if nodes_tr is not None and nodes_va is not None:
+        log["node"] = fit_node(nodes_tr, nodes_va, out)
     log["seconds"] = round(time.time() - t0, 1)
     f.save(out / "fusion.json")
     (out / "fit_log.json").write_text(json.dumps(log, indent=1, default=str))
