@@ -160,7 +160,7 @@ def _replica_events(r: RunData) -> dict[str, dict]:
         wt = writes.get(path.get(b), np.array([]))
         for k in range(1, len(t)):
             if sha[k] != sha[k - 1]:
-                a, z = t[k - 1] - 5, t[k] + 5
+                a, z = t[k - 1] - 5, t[k]                 # only writes known by the time of the scan
                 if not ((wt >= a) & (wt <= z)).any():
                     res[b]["unexplained"].append(t[k])
         res[b]["scans"].append((n, t, sha))
