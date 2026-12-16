@@ -42,6 +42,20 @@ def log(archive: Path, **rec):
     print(json.dumps(rec), flush=True)
 
 
+def keep_failed(d: Path, archive: Path, rid: str, attempt: int, output: str) -> None:
+    """Archive a failed attempt (the next attempt's --force would delete it), so its failure can be
+    diagnosed. Failed attempts are evidence of what went wrong, never training or test data."""
+    if not d.exists():
+        return
+    out = archive / "failed"
+    out.mkdir(exist_ok=True)
+    (d / "run_output.txt").write_text(output)
+    tmp = out / f"{rid}.attempt{attempt}.tar.gz.part"
+    with tarfile.open(tmp, "w:gz") as t:
+        t.add(d, arcname=f"{rid}.attempt{attempt}")
+    tmp.rename(out / f"{rid}.attempt{attempt}.tar.gz")
+
+
 def run_one(plan: Path, archive: Path) -> bool:
     rid = plan.stem
     for attempt in (1, 2):
@@ -59,9 +73,13 @@ def run_one(plan: Path, archive: Path) -> bool:
             if vr.returncode == 0:
                 (d / "validation.json").write_text(vr.stdout)
                 v = json.loads(vr.stdout).get("scenarios_passed")
+        if not meta and (d / "run_meta.json").exists():
+            meta = json.load(open(d / "run_meta.json"))
         log(archive, run_id=rid, attempt=attempt, ok=ok, returncode=r.returncode, scenarios_passed=v,
             injector_errors=len(meta.get("injector_errors", [])) if meta else None,
             tail=None if ok else tail)
+        if not ok:
+            keep_failed(d, archive, rid, attempt, r.stdout + r.stderr)
         if ok:
             tmp = archive / f"{rid}.tar.gz.part"
             with tarfile.open(tmp, "w:gz") as t:

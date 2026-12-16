@@ -20,6 +20,7 @@ class Bus:
         self.lock = threading.Lock()
         self.producer = None
         self.kafka_errors = 0
+        self.closed, self.late_drops = False, 0
         if kafka_bootstrap:
             from confluent_kafka import Producer
             self.producer = Producer({"bootstrap.servers": kafka_bootstrap, "linger.ms": 50,
@@ -34,6 +35,9 @@ class Bus:
         rec = {"t_s": round(t - self.t0, 3), "t_epoch": round(t, 3), **rec}
         line = json.dumps(rec, default=str)
         with self.lock:
+            if self.closed:                  # a collector thread that outlives close(): drop, don't crash
+                self.late_drops += 1
+                return
             f = self.files.get(topic)
             if f is None:
                 f = self.files[topic] = open(self.out / f"{topic}.jsonl", "a", buffering=1)
@@ -52,6 +56,7 @@ class Bus:
             self.producer.flush(30)
             self.producer = None             # release the client before the broker is stopped
         with self.lock:
+            self.closed = True
             for f in self.files.values():
                 f.close()
-        return {"records": dict(self.counts), "kafka_errors": self.kafka_errors}
+        return {"records": dict(self.counts), "kafka_errors": self.kafka_errors, "late_drops": self.late_drops}
