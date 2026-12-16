@@ -30,8 +30,8 @@ kind keeps valid checksums, which is why checksum-only source choice spreads it 
    picks the source and checks only checksums. Factor 3 is restored 30 minutes after the alert ends.
 3. **IDAF** (C3): the same proactive step, but only for files whose blocks all have I(b) below the
    integrity alert threshold. A file with any block at or above it is *held*: no factor increase,
-   and its replication factor is lowered to the number of live replicas while the hold lasts (so
-   HDFS makes no new copy of possibly tampered content), with the hold, the file and the score
+   and its replication factor is lowered to the number of replicas it has outside the at-risk node
+   while the hold lasts (so HDFS makes no new copy of possibly tampered content when that node fails), with the hold, the file and the score
    logged as an alert for an operator. Holds end when I(b) falls below the threshold or the file is
    rewritten by its owner.
 
