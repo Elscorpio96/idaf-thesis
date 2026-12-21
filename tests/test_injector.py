@@ -204,3 +204,47 @@ def test_emulator_assignment_and_replay(tmp_path):
     filled = emu.record("dn1", 7200 - 60 * 4)                   # day -4 is a gap (-4 % 7 == 3)
     assert filled["filled"] and filled["smart_5_raw"] == 84.0  # carried forward from day -5
     assert emu.record("dn2", 0)["smart_5_raw"] == 0.0
+
+
+class StoppingCluster(FakeCluster):
+    """A killed node stays down until started, as a real container does."""
+
+    def __init__(self, nodes):
+        super().__init__(nodes)
+        self.down = set()
+
+    def kill(self, node, signal="KILL"):
+        super().kill(node, signal)
+        self.down.add(node)
+
+    def start(self, node):
+        self.down.discard(node)
+        return super().start(node)
+
+    def running(self, node):
+        return node not in self.down
+
+    def netem(self, node, loss, delay_ms=0):
+        if node in self.down:
+            raise RuntimeError(f"container {node} is not running")
+        return super().netem(node, loss, delay_ms)
+
+
+def test_precursor_ramp_skips_steps_while_its_node_is_down(tmp_path):
+    """Seen in train-dn3-low-06: a gradual network precursor on dn1 overlapped a node failure of dn1."""
+    cfg = yaml.safe_load(open(ROOT / "configs" / "testbed.yaml"))
+    base = dict(label="x", family="availability", secondary_targets=[], targets=["dn1"])
+    plan = {"run_id": "t", "seed": 1, "run_length_s": 2000, "incidents": [
+        dict(base, incident_id="t-i01", scenario="node_failure", intensity="one_node", mode="sudden",
+             start_s=400, end_s=900, precursor_start_s=None),
+        dict(base, incident_id="t-i02", scenario="network_fault", intensity="partition", mode="gradual",
+             start_s=1500, end_s=1800, precursor_start_s=100)]}
+    cl = StoppingCluster(["dn1", "dn2", "dn3"])
+    inj = Injector(plan, cfg, cl, tmp_path, time.time(), 0.002)
+    inj.run()
+    assert inj.errors == []
+    log = read_label_log(tmp_path / "label_log.jsonl")
+    skipped = log[log.event == "fault_level_skipped"]
+    assert len(skipped) > 0 and set(skipped.reason) == {"node_not_running"}
+    levels = log[(log.event == "fault_level") & (log.incident_id == "t-i02")]
+    assert len(levels) > 0          # the ramp went on before and after the outage
