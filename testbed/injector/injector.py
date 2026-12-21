@@ -392,6 +392,17 @@ class Injector:
                 self.actions.emit("ip_changed", incident_id=inc["incident_id"], node=n, new_ip=changed)
             self.labels.emit("node_up", incident_id=inc["incident_id"], node=n, cls="availability")
 
+    def _ramp_node_down(self, inc: dict, node: str, kind: str) -> bool:
+        """A precursor ramp step whose node is down (another incident stopped it) is skipped and
+        labelled, not failed: a stopped container has no network namespace or cgroup to change, and
+        the ramp resumes at its next step once the node is back. The plan generator lets a gradual
+        precursor window overlap another incident's node outage on the same node."""
+        if self.cl.running(node):
+            return False
+        self.labels.emit("fault_level_skipped", incident_id=inc["incident_id"], node=node, kind=kind,
+                         reason="node_not_running")
+        return True
+
     def _pre_resource_exhaustion(self, inc, rng):
         """Gradual: memory pressure rises in steps over the precursor towards the incident level."""
         r = self.icfg["resource"]
@@ -400,6 +411,8 @@ class Injector:
         target = r["mem_frac"][inc["intensity"]]
         for k in range(steps):
             self.sleep_until(a + (b - a) * k / steps)
+            if self._ramp_node_down(inc, node, "resource"):
+                continue
             self._stress_level(inc, node, 0.5 * target + 0.5 * target * k / steps, a + (b - a) * (k + 1) / steps)
 
     def _do_resource_exhaustion(self, inc, rng):
@@ -421,6 +434,8 @@ class Injector:
         target = min(n_cfg["loss_pct"][inc["intensity"]], 20)   # a partition is preceded by rising loss up to 20%
         for k in range(steps):
             self.sleep_until(a + (b - a) * k / steps)
+            if self._ramp_node_down(inc, inc["targets"][0], "network"):
+                continue
             self._net_level(inc, inc["targets"][0], round(max(0.5, target * (k + 1) / steps), 2))
 
     def _do_network_fault(self, inc, rng):
