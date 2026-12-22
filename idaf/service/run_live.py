@@ -24,8 +24,20 @@ TOPICS = ["idaf.metrics", "idaf.smart", "idaf.replica", "idaf.audit", "idaf.dnlo
 
 
 def setrep_in_namenode(path: str, factor: int) -> None:
-    subprocess.run(["docker", "exec", "-u", "hadoop", "idaf-namenode", "hdfs", "dfs", "-setrep", str(factor), path],
-                   capture_output=True, text=True, timeout=120, check=True)
+    setrep_many_in_namenode([path], factor)
+
+
+def setrep_many_in_namenode(paths: list[str], factor: int, chunk: int = 500) -> None:
+    """One `hdfs dfs -setrep` per chunk of paths. A path deleted meanwhile fails alone (the shell
+    goes on with the other paths and exits 1); the error names the paths that failed."""
+    errs = []
+    for i in range(0, len(paths), chunk):
+        r = subprocess.run(["docker", "exec", "-u", "hadoop", "idaf-namenode", "hdfs", "dfs", "-setrep", str(factor),
+                            *paths[i:i + chunk]], capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            errs += [ln for ln in r.stderr.splitlines() if ln.startswith("setrep:")]
+    if errs:
+        raise RuntimeError(f"{len(errs)} of {len(paths)} paths failed: " + " | ".join(errs[:20]))
 
 
 def main() -> None:
@@ -44,7 +56,8 @@ def main() -> None:
     sc.state.bootstrap(boot, a.run_dir / "logs" / "namenode" / "hdfs-audit.log", time.time() - sc.state.t0)
     alerts = open(a.run_dir / "idaf_alerts.jsonl", "a", buffering=1)
     plog = open(a.run_dir / "idaf_policy.jsonl", "a", buffering=1)
-    pol = Policy(a.policy, sc, setrep_in_namenode, lambda d: plog.write(json.dumps(d) + "\n"))
+    pol = Policy(a.policy, sc, setrep_in_namenode, lambda d: plog.write(json.dumps(d) + "\n"),
+                 execute_many=setrep_many_in_namenode)
     c = Consumer({"bootstrap.servers": a.kafka, "group.id": f"idaf-{meta['run_id']}-{int(time.time())}",
                   "auto.offset.reset": "earliest", "enable.auto.commit": False})
     c.subscribe(TOPICS)

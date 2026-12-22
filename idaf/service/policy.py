@@ -10,7 +10,7 @@ Policies:
                    block of the file is below the threshold again, or the file is rewritten
                    (its old blocks end)
 
-The actuator only decides; `execute(path, factor)` applies a decision (in the testbed:
+The actuator only decides; `execute(path, factor)` (or `execute_many(paths, factor)`) applies a decision (in the testbed:
 `hdfs dfs -setrep` in the NameNode container) and is run in a worker thread so scoring never waits
 for HDFS. Every decision is logged with its reason.
 """
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import queue
 import threading
+import time
 from typing import Callable
 
 import numpy as np
@@ -28,10 +29,12 @@ NORMAL = 3
 
 
 class Policy:
-    def __init__(self, name: str, scorer, execute: Callable[[str, int], None], log: Callable[[dict], None]):
+    def __init__(self, name: str, scorer, execute: Callable[[str, int], None], log: Callable[[dict], None],
+                 execute_many: Callable[[list[str], int], None] | None = None, clock=time.time):
         if name not in ("reactive", "checksum_only", "idaf"):
             raise ValueError(name)
         self.name, self.sc, self.execute, self.log = name, scorer, execute, log
+        self.execute_many, self.clock = execute_many, clock
         self.node_on: dict[str, bool] = {}
         self.node_off_since: dict[str, float] = {}
         self.factor: dict[str, int] = {}          # path -> factor we set (absent = HDFS default 3)
@@ -41,15 +44,40 @@ class Policy:
         self.worker.start()
 
     def _work(self):
-        while True:
-            item = self.q.get()
-            if item is None:
-                return
-            path, f = item
-            try:
-                self.execute(path, f)
-            except Exception as e:                    # noqa: BLE001
-                self.log({"event": "policy_error", "path": path, "factor": f, "error": str(e)})
+        """Apply queued decisions. With execute_many, everything queued so far is applied in one call
+        per factor (a `hdfs dfs -setrep` call costs seconds of JVM start-up, so one call per file
+        let a node alert's few hundred decisions lag by most of an hour in the live pilot)."""
+        done = False
+        while not done:
+            items = [self.q.get()]
+            while True:
+                try:
+                    items.append(self.q.get_nowait())
+                except queue.Empty:
+                    break
+            if None in items:
+                done = True
+                items = items[:items.index(None)]
+            latest: dict[str, tuple[int, float]] = {}
+            for path, f, tq in items:                  # a later decision for a path replaces an earlier one
+                latest.pop(path, None)
+                latest[path] = (f, tq)
+            by_f: dict[int, list[str]] = {}
+            for path, (f, _) in latest.items():
+                by_f.setdefault(f, []).append(path)
+            for f, paths in by_f.items():
+                t0 = self.clock()
+                try:
+                    if self.execute_many is not None:
+                        self.execute_many(paths, f)
+                    else:
+                        for path in paths:
+                            self.execute(path, f)
+                except Exception as e:                    # noqa: BLE001
+                    self.log({"event": "policy_error", "factor": f, "n_paths": len(paths), "error": str(e)[-2000:]})
+                wait = [t0 - latest[p][1] for p in paths]
+                self.log({"event": "applied", "factor": f, "n_paths": len(paths), "t_epoch": self.clock(),
+                          "call_s": round(self.clock() - t0, 3), "max_wait_s": round(max(wait), 3)})
 
     def close(self):
         self.q.put(None)
@@ -64,7 +92,7 @@ class Policy:
             self.factor[path] = f
         self.reason[path] = why
         self.log({"event": "setrep", "t_s": t, "path": path, "factor": f, "reason": why, "policy": self.name})
-        self.q.put((path, f))
+        self.q.put((path, f, self.clock()))
 
     def _files_on(self, node: str, t: float) -> set[str]:
         tl = self.sc.state.tl

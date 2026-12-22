@@ -24,7 +24,8 @@ def _run(name):
     pol.step(20.0)
     pol.step(20.0 + RESTORE_S)
     pol.close()
-    return done, log
+    # decisions, in order (the worker may coalesce a boost and its restore queued together)
+    return [(d["path"], d["factor"]) for d in log if d["event"] == "setrep"], log
 
 
 def test_checksum_only_boosts_all_files_then_restores():
@@ -54,3 +55,20 @@ def test_scorer_edge_compares_float32_scores_in_float64():
     sc = SimpleNamespace(armed={})
     assert not Scorer._edge(sc, ("node", "dn1"), s, thr)
     assert Scorer._edge(sc, ("node", "dn1"), np.float32(0.2), thr)
+
+
+def test_queued_decisions_are_applied_in_one_call_per_factor():
+    import threading
+    sc, calls, log = _scorer(), [], []
+    gate = threading.Event()
+
+    def many(paths, f):
+        gate.wait(5)
+        calls.append((sorted(paths), f))
+    pol = Policy("checksum_only", sc, lambda p, f: None, log.append, execute_many=many)
+    sc.node_latest["dn1"] = 0.8
+    pol.step(10.0)            # two files boosted while the worker is blocked on nothing yet
+    gate.set()
+    pol.close()
+    assert calls == [(["/data/u01/a.csv", "/data/u01/b.csv"], BOOST)]
+    assert any(d["event"] == "applied" and d["n_paths"] == 2 for d in log)
