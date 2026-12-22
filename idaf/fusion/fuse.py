@@ -64,4 +64,4 @@ def threshold_at_fpr(score, y, fpr: float = ALERT_FPR) -> float:
 
 def or_alert(i, a, t_i: float, t_a: float) -> np.ndarray:
     """OR baseline: 1 if either engine's own alert fires."""
-    return ((np.asarray(i) >= t_i) | (np.asarray(a) >= t_a)).astype(float)
+    return ((np.asarray(i, float) >= t_i) | (np.asarray(a, float) >= t_a)).astype(float)
