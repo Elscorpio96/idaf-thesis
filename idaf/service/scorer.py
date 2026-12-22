@@ -18,8 +18,10 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from xgboost import XGBClassifier
 
+from idaf.engines.idaf_tb import add_relative
 from idaf.features import idaf_tb as F
 from idaf.fusion.fuse import Fusion
 from idaf.service.live import LiveState
@@ -80,7 +82,9 @@ class Scorer:
         alerts = []
         nv = {n: self.state.node_vector(n, t) for n in self.state.nodes} if (blocks or nodes) else {}
         if nodes and self.node is not None:
-            X = np.array([[nv[n][c] for c in self.ncols] for n in sorted(nodes)], float)
+            nd = add_relative(pd.DataFrame([{**nv[k], "node": k, "run_id": 0, "window_start_s": 0} for k in nv]))
+            nd = nd.set_index("node").loc[sorted(nodes)]
+            X = nd[self.ncols].to_numpy(float)
             p = self.node_cal.predict(self.node.predict_proba(X)[:, 1])
             for n, pn in zip(sorted(nodes), p):
                 self.node_latest[n] = float(pn)
