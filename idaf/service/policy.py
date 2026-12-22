@@ -102,15 +102,21 @@ class Policy:
         self.log({"event": "setrep", "t_s": t, "path": path, "factor": f, "reason": why, "policy": self.name})
         self.q.put((path, f, self.clock()))
 
+    def _current_path(self) -> dict[str, str]:
+        """block -> the file's current name. A block's own "path" is the name it was written under
+        and goes stale when the file is renamed (the workload moves scratch files to archive/)."""
+        return {b: p for p, bs in self.sc.state.tl.files.items() for b in bs}
+
     def _files_on(self, node: str, t: float) -> set[str]:
         tl = self.sc.state.tl
+        cur = self._current_path()
         out = set()
         for b, reps in tl.reps.items():
             info = tl.blocks.get(b)
-            if info is None or (info["end_s"] is not None and info["end_s"] <= t) or node not in reps:
+            if info is None or (info["end_s"] is not None and info["end_s"] <= t) or node not in reps or b not in cur:
                 continue
             if any(a <= t < (np.inf if z is None else z) for a, z, _ in reps[node]):
-                out.add(info["path"])
+                out.add(cur[b])
         return out
 
     def _file_blocks(self, path: str) -> list[str]:
@@ -171,7 +177,7 @@ class Policy:
         for b in getattr(self.sc, "scored_now", ()):          # new integrity alerts on boosted files
             s = self.sc.latest.get(b, {})
             if s.get("I", 0.0) >= self.sc.thr["I"]:
-                path = self.sc.state.tl.blocks.get(b, {}).get("path")
+                path = self._current_path().get(b)
                 if path and self.factor.get(path) == BOOST:
                     n = self.reason[path].split("node ")[1].split(" ")[0]
                     self._set(t, path, NORMAL, f"hold: integrity alert on a file boosted for node {n}")

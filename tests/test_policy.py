@@ -103,3 +103,14 @@ def test_idaf_never_holds_below_two():
     pol.step(20.0)
     pol.close()
     assert [d["factor"] for d in log if d["event"] == "setrep" and d["path"].endswith("b.csv")] == [2]  # 1 outside -> 2
+
+
+def test_renamed_files_are_acted_on_under_their_current_name():
+    sc, log = _scorer(), []
+    sc.state.tl.feed(1.0, "rename", ("/data/u01/a.csv", "/data/u01/archive/a.csv"))
+    pol = Policy("checksum_only", sc, lambda p, f: None, log.append)
+    sc.node_latest["dn1"] = 0.8
+    pol.step(10.0)
+    pol.close()
+    paths = {d["path"] for d in log if d["event"] == "setrep"}
+    assert "/data/u01/archive/a.csv" in paths and "/data/u01/a.csv" not in paths
