@@ -22,6 +22,7 @@ from xgboost import XGBClassifier
 
 from idaf.analysis.stats import pr_auc
 from idaf.engines import calibration as C
+from idaf.features import idaf_tb as F
 from idaf.fusion import fuse
 
 SEED = 20261215
@@ -79,8 +80,36 @@ def load_nodes(feat_dir: Path, sets: tuple[str, ...]) -> pd.DataFrame:
     return pd.concat([pd.read_parquet(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
 
 
+# Node features [development choice, 22 Dec 2026, before any test run]. The first fit (v1) used
+# every node column and had no skill on validation (pooled PR-AUC 0.115 at a base rate of 0.10; its
+# top calibrated value never cleared the 1 % FPR threshold, so the proactive policies never acted in
+# the live pilot). Absolute levels (SMART values, latencies, load) differ between drives, clusters
+# and workloads, so the model learnt run-specific levels. It now sees each node relative to the other
+# up nodes at the same moment (a slow node stands out under any workload), SMART changes over 10
+# minutes rather than SMART levels, and the cluster's own view of the node.
+REL_COLS = ["jmx_HeartbeatsAvgTime", "jmx_WriteBlockOpAvgTime", "jmx_ReadBlockOpAvgTime", "cpu_frac",
+            "log_warn_5m", "log_lines_5m", "throttled_s_5m", "jmx_BlocksWritten_5m", "jmx_BlocksRead_5m"]
+NODE_FEATURES = ([f"rel_{c}" for c in REL_COLS] + [f"{c}_d10m" for c in F.SMART_COLS]
+                 + ["up", "nn_stale", "nn_dead", "log_hb_fail_5m", "net_drop_5m"])
+
+
+def add_relative(df: pd.DataFrame, keys: tuple[str, ...] = ("run_id", "window_start_s")) -> pd.DataFrame:
+    """rel_<c> = log1p(c) of the node minus the mean log1p(c) of the other up nodes at the same
+    window (0 when no other node is up). Used offline (fit_node) and live (Scorer) alike."""
+    out = df.copy()
+    grp = [out[k] for k in keys]
+    for c in REL_COLS:
+        x = np.log1p(pd.to_numeric(out[c], errors="coerce").astype(float).clip(lower=0).fillna(0.0))
+        xu = x.where(out["up"] == 1)
+        g = xu.groupby(grp)
+        s, n = g.transform("sum"), g.transform("count")
+        others = (s - xu.fillna(0.0)) / (n - xu.notna().astype(int)).replace(0, np.nan)
+        out[f"rel_{c}"] = (x - others).fillna(0.0)
+    return out
+
+
 def node_cols(df: pd.DataFrame) -> list[str]:
-    return [c for c in df.columns if c not in {"run_id", "node", "window_start_s", NODE_LABEL}]
+    return list(NODE_FEATURES)
 
 
 def fit_node(tr: pd.DataFrame, va: pd.DataFrame, out: Path) -> dict:
@@ -90,6 +119,7 @@ def fit_node(tr: pd.DataFrame, va: pd.DataFrame, out: Path) -> dict:
     on validation runs."""
     import pickle
     from sklearn.isotonic import IsotonicRegression
+    tr, va = add_relative(tr), add_relative(va)
     cols = node_cols(tr)
     pos_w = float((tr[NODE_LABEL] == 0).sum() / max(1, tr[NODE_LABEL].sum()))
     m = _xgb(dict(n_estimators=200, max_depth=3, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8), pos_w)

@@ -53,3 +53,18 @@ def test_deeplog_windows_pad_start():
     assert (X[0] == 7).all() and X[2, -2:].tolist() == [3, 4]
     P = pad([np.array([0, 1])], n_t=7)
     assert P[0, :3].tolist() == [1, 2, 0]
+
+
+def test_add_relative_compares_each_node_with_the_other_up_nodes():
+    import numpy as np
+    import pandas as pd
+    from idaf.engines.idaf_tb import REL_COLS, add_relative
+    rows = []
+    for n, hb, up in (("dn1", 1.0, 1), ("dn2", 1.0, 1), ("dn3", 50.0, 1), ("dn4", 999.0, 0)):
+        r = {c: 1.0 for c in REL_COLS}
+        r.update(run_id="r", window_start_s=60, node=n, up=up, jmx_HeartbeatsAvgTime=hb)
+        rows.append(r)
+    out = add_relative(pd.DataFrame(rows)).set_index("node")["rel_jmx_HeartbeatsAvgTime"]
+    assert out["dn3"] > 3 and out["dn1"] < 0            # the slow node stands out
+    assert np.isclose(out["dn4"], np.log1p(999) - np.mean(np.log1p([1, 1, 50])))   # down node: vs all up
+    assert (add_relative(pd.DataFrame(rows[:1])).filter(like="rel_") == 0).all().all()  # alone: 0
