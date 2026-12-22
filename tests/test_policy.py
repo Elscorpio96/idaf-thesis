@@ -44,3 +44,13 @@ def test_idaf_holds_suspect_file():
 def test_reactive_does_nothing():
     done, log = _run("reactive")
     assert done == [] and log == []
+
+
+def test_scorer_edge_compares_float32_scores_in_float64():
+    import numpy as np
+    from idaf.service.scorer import Scorer
+    s = np.float32(0.14634146)                     # an isotonic plateau value
+    thr = float(np.nextafter(float(s), np.inf))    # validation threshold sits just above it
+    sc = SimpleNamespace(armed={})
+    assert not Scorer._edge(sc, ("node", "dn1"), s, thr)
+    assert Scorer._edge(sc, ("node", "dn1"), np.float32(0.2), thr)

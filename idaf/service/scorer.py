@@ -59,7 +59,10 @@ class Scorer:
         return out
 
     def _edge(self, key, value, thr) -> bool:
-        above = value >= thr
+        # compare in float64: thresholds sit just above a score (fuse.threshold_at_fpr uses nextafter),
+        # and numpy 2 compares a float32 score with a Python float in float32, which rounds the
+        # threshold down onto that score and fires alerts the validation threshold excludes
+        above = float(value) >= thr
         fire = above and self.armed.get(key, True)
         self.armed[key] = not above
         return fire
