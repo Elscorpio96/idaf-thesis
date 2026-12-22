@@ -45,6 +45,7 @@ class Scorer:
         self.state = LiveState(meta)
         self.clock = clock
         self.armed: dict[tuple, bool] = {}
+        self.scored_now: list[str] = []
         self.latest: dict[str, dict] = {}                   # block -> last scores
         self.node_latest: dict[str, float] = {}
         self.records = 0
@@ -91,6 +92,7 @@ class Scorer:
                 if self._edge(("node", n), pn, self.node_thr):
                     alerts.append({"kind": "node", "node": n, "A_node": float(pn)})
         blocks = [b for b in blocks if b in self.state.tl.blocks and self.state.tl.reps.get(b)]
+        self.scored_now = blocks
         if blocks:
             V = [self.state.block_vector(b, t, nv) for b in blocks]
             Xi = np.array([[v[c] for c in self.icols] for v in V], float)

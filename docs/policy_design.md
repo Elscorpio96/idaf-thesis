@@ -30,10 +30,11 @@ kind keeps valid checksums, which is why checksum-only source choice spreads it 
    picks the source and checks only checksums. Factor 3 is restored 30 minutes after the alert ends.
 3. **IDAF** (C3): the same proactive step, but only for files whose blocks all have I(b) below the
    integrity alert threshold. A file with any block at or above it is *held*: no factor increase,
-   and its replication factor is lowered to the number of replicas it has outside the at-risk node
-   while the hold lasts (so HDFS makes no new copy of possibly tampered content when that node fails), with the hold, the file and the score
-   logged as an alert for an operator. Holds end when I(b) falls below the threshold or the file is
-   rewritten by its owner.
+   logged as an alert for an operator. When the at-risk node then goes down (container down, or
+   the node's own heartbeat failures), the held file's replication factor is lowered to the number
+   of replicas it has outside that node, never below 2, so HDFS makes no new copy of possibly
+   tampered content. A boosted file that gets an integrity alert goes back to factor 3 and is held.
+   Holds end (factor 3) when I(b) falls below the threshold or the file is rewritten by its owner.
 
 Unavailability minutes per replay: block-minutes with fewer than one live, undamaged replica,
 summed over blocks (the label machinery's live-replica count), divided by 60. Holding a file
@@ -54,4 +55,12 @@ non-inferiority test checks.
 
 ## Changes
 
-None yet.
+- **22 December 2026 (before any test run).** The second live pilot (v2 models) showed two
+  problems with the hold as first written, which lowered the factor as soon as the node alert fired.
+  (1) Lowering the factor while the at-risk node is still up makes HDFS delete an excess replica at
+  once, and it may pick a live, clean one; the design's claim that a hold never removes a live
+  replica was therefore false. HDFS deletes replicas on stale nodes first, so the factor is now
+  lowered only once the node is down. (2) For newly written files the live-replica count can lag
+  (replicas not yet in the NameNode log), and the pilot set factor 1 on 76 files under attack,
+  which would leave a single, possibly tampered copy. The factor is now never below 2. Both are
+  development fixes; the three policies and the H3 outcomes are unchanged.

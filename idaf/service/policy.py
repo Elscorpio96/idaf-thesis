@@ -4,11 +4,15 @@ Policies:
   "reactive"       do nothing (HDFS default re-replication)
   "checksum_only"  on a node alert, raise the replication factor of every file with a block on that
                    node to 4; restore 3 when the node alert has been off for RESTORE_S
-  "idaf"           the same, but a file with any block at or above the integrity threshold is held
-                   instead: its replication factor is set to the number of replicas it has outside
-                   the at-risk node (at least 1), so HDFS makes no new copy of it when that node fails; released (factor 3) once every
-                   block of the file is below the threshold again, or the file is rewritten
-                   (its old blocks end)
+  "idaf"           the same, but a file with any block at or above the integrity threshold is not
+                   boosted (held). When the at-risk node then goes down (container down, or the
+                   node's own heartbeat failures), a held file's replication factor is lowered to
+                   the number of replicas it has outside that node (never below HOLD_MIN = 2), so
+                   HDFS makes no new copy of possibly tampered content. The factor is lowered only
+                   once the node is down: HDFS then removes the stale replica first, so no live
+                   replica is deleted. A boosted file that gets an integrity alert goes back to 3
+                   and is held. Holds end (factor 3) when every block of the file is below the
+                   threshold again, or the file is rewritten (its old blocks end).
 
 The actuator only decides; `execute(path, factor)` (or `execute_many(paths, factor)`) applies a decision (in the testbed:
 `hdfs dfs -setrep` in the NameNode container) and is run in a worker thread so scoring never waits
@@ -24,6 +28,8 @@ from typing import Callable
 import numpy as np
 
 RESTORE_S = 1800
+DOWN_CHECK_S = 5.0
+HOLD_MIN = 2
 BOOST = 4
 NORMAL = 3
 
@@ -39,6 +45,8 @@ class Policy:
         self.node_off_since: dict[str, float] = {}
         self.factor: dict[str, int] = {}          # path -> factor we set (absent = HDFS default 3)
         self.reason: dict[str, str] = {}
+        self.held: dict[str, str] = {}             # path -> at-risk node it is held for
+        self.down_checked: dict[str, tuple[float, bool]] = {}
         self.q: queue.Queue = queue.Queue()
         self.worker = threading.Thread(target=self._work, daemon=True)
         self.worker.start()
@@ -122,6 +130,17 @@ class Policy:
                               and any(a <= t < (np.inf if z is None else z) for a, z, _ in ivs)))
         return max(1, min(counts)) if counts else 1
 
+    def _node_down(self, n: str, t: float) -> bool:
+        """The node has stopped (container down) or cannot reach the NameNode (its own heartbeat
+        failures): HDFS will soon re-replicate its blocks from the other replicas."""
+        last = self.down_checked.get(n)
+        if last is not None and t - last[0] < DOWN_CHECK_S:
+            return last[1]
+        v = self.sc.state.node_vector(n, t)
+        down = v.get("up") == 0 or (v.get("log_hb_fail_5m") or 0) > 0
+        self.down_checked[n] = (t, down)
+        return down
+
     def step(self, t: float) -> None:
         """Call after each scored record (cheap when nothing changed)."""
         if self.name == "reactive":
@@ -132,7 +151,10 @@ class Policy:
             if on and not self.node_on.get(n):
                 for path in self._files_on(n, t):
                     if self.name == "idaf" and self._suspect(path):
-                        self._set(t, path, self._live(path, t, exclude=n), f"hold: integrity alert, node {n} at risk")
+                        if path not in self.held:
+                            self.held[path] = n
+                            self.log({"event": "hold", "t_s": t, "path": path, "node": n, "policy": self.name,
+                                      "reason": f"integrity alert, node {n} at risk: not boosted"})
                     else:
                         self._set(t, path, BOOST, f"proactive: node {n} at risk")
                 self.node_off_since.pop(n, None)
@@ -144,12 +166,25 @@ class Policy:
                 for path in [p for p, why in self.reason.items() if why == f"proactive: node {n} at risk"]:
                     self._set(t, path, NORMAL, f"restore: node {n} alert off {RESTORE_S} s")
                 del self.node_off_since[n]
-        if self.name == "idaf":
-            for path, why in list(self.reason.items()):
-                if why.startswith("hold") and (not self._file_blocks(path) or not self._suspect(path)):
+        if self.name != "idaf":
+            return
+        for b in getattr(self.sc, "scored_now", ()):          # new integrity alerts on boosted files
+            s = self.sc.latest.get(b, {})
+            if s.get("I", 0.0) >= self.sc.thr["I"]:
+                path = self.sc.state.tl.blocks.get(b, {}).get("path")
+                if path and self.factor.get(path) == BOOST:
+                    n = self.reason[path].split("node ")[1].split(" ")[0]
+                    self._set(t, path, NORMAL, f"hold: integrity alert on a file boosted for node {n}")
+                    self.held[path] = n
+        for path, n in list(self.held.items()):
+            if not self._file_blocks(path) or not self._suspect(path):
+                del self.held[path]
+                if self.factor.get(path, NORMAL) != NORMAL:
                     self._set(t, path, NORMAL, "release: integrity alert cleared or file rewritten")
-            for b, s in self.sc.latest.items():                # new integrity alerts on boosted files
-                if s.get("I", 0.0) >= self.sc.thr["I"] and abs(s.get("t_s", -1) - t) < 1e-9:
-                    path = self.sc.state.tl.blocks.get(b, {}).get("path")
-                    if path and self.factor.get(path) == BOOST:
-                        self._set(t, path, self._live(path, t), "hold: integrity alert on a boosted file")
+                else:
+                    self.log({"event": "release", "t_s": t, "path": path, "policy": self.name})
+            elif self.factor.get(path, NORMAL) == NORMAL and self._node_down(n, t):
+                # no new copy from the remaining (possibly tampered) replicas; never below HOLD_MIN
+                f = max(HOLD_MIN, min(NORMAL, self._live(path, t, exclude=n)))
+                if f < NORMAL:
+                    self._set(t, path, f, f"hold: integrity alert, node {n} down")

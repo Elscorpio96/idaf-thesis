@@ -11,7 +11,9 @@ def _scorer():
         tl.feed(0.0, "allocate", (b, p))
         for n in ("dn1", "dn2", "dn3"):
             tl.feed(0.1, "stored", (b, n))
-    return SimpleNamespace(state=SimpleNamespace(tl=tl), thr={"I": 0.5}, node_thr=0.3, node=object(),
+    up = {"dn1": 1, "dn2": 1, "dn3": 1}
+    st = SimpleNamespace(tl=tl, up=up, node_vector=lambda n, t: {"up": up[n], "log_hb_fail_5m": 0})
+    return SimpleNamespace(state=st, thr={"I": 0.5}, node_thr=0.3, node=object(),
                            node_latest={}, latest={"blk_1": {"I": 0.1, "t_s": 0}, "blk_2": {"I": 0.9, "t_s": 0}})
 
 
@@ -20,6 +22,8 @@ def _run(name):
     pol = Policy(name, sc, lambda p, f: done.append((p, f)), log.append)
     sc.node_latest["dn1"] = 0.8
     pol.step(10.0)
+    sc.state.up["dn1"] = 0                     # the at-risk node goes down
+    pol.step(16.0)
     sc.node_latest["dn1"] = 0.0
     pol.step(20.0)
     pol.step(20.0 + RESTORE_S)
@@ -72,3 +76,30 @@ def test_queued_decisions_are_applied_in_one_call_per_factor():
     pol.close()
     assert calls == [(["/data/u01/a.csv", "/data/u01/b.csv"], BOOST)]
     assert any(d["event"] == "applied" and d["n_paths"] == 2 for d in log)
+
+
+def test_idaf_lowers_a_held_file_only_once_its_node_is_down():
+    sc, log = _scorer(), []
+    pol = Policy("idaf", sc, lambda p, f: None, log.append)
+    sc.node_latest["dn1"] = 0.8
+    pol.step(10.0)
+    pol.step(30.0)
+    held = [d for d in log if d.get("path") == "/data/u01/b.csv"]
+    assert [d["event"] for d in held] == ["hold"]          # not boosted, factor untouched while dn1 is up
+    sc.state.up["dn1"] = 0
+    pol.step(40.0)
+    pol.close()
+    assert [(d["path"], d["factor"]) for d in log if d["event"] == "setrep" and d["path"].endswith("b.csv")] \
+        == [("/data/u01/b.csv", 2)]                        # 2 replicas outside dn1, never below HOLD_MIN
+
+
+def test_idaf_never_holds_below_two():
+    sc, log = _scorer(), []
+    sc.state.tl.feed(1.0, "bad", ("blk_2", "dn2"))          # blk_2 only on dn1 and dn3 now
+    pol = Policy("idaf", sc, lambda p, f: None, log.append)
+    sc.node_latest["dn1"] = 0.8
+    pol.step(10.0)
+    sc.state.up["dn1"] = 0
+    pol.step(20.0)
+    pol.close()
+    assert [d["factor"] for d in log if d["event"] == "setrep" and d["path"].endswith("b.csv")] == [2]  # 1 outside -> 2
