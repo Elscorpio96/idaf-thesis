@@ -126,3 +126,29 @@ thresholds are learned on training and validation runs and logged before the tes
   now", where damaged now means a tampered or corrupted replica that HDFS still holds at the window
   start, or a block carrying inserted records (`damaged_now` in `idaf/features/idaf_tb.py`). It is
   reported as exploratory.
+- **23 December 2026 (test runs are being generated; none has been opened or read). Operational
+  details fixed, no registered test changed.** Code: `idaf/analysis/experiments.py`,
+  `idaf/engines/h2.py`, `scripts/analyze_idaf_tb.py`, `scripts/fit_h2.py`.
+  - H1: scores are computed offline from the frozen models (v2) on the run's block-windows. The
+    γ = 0 baseline is the fusion fitted without interaction on validation runs (`fusion_gamma0`).
+  - H2: a window whose damage events have both classes is left out; the benign sample is drawn
+    without replacement, seeded by the run's position in sorted run ids. Both models are 3-class
+    XGBoost (benign, accidental, malicious) with balanced class weights, 50 Optuna trials each on
+    the mean per-run validation FPR at 90 % recall. The McNemar and macro-F1 threshold is the
+    largest p(malicious) reaching 90 % recall on pooled validation items. Models in
+    `idaf-tb-models/v2/h2/`, fitted on training runs and tuned on validation runs only.
+  - H4 incident window starts at the precursor start when there is one. Integrity incidents are
+    the families malicious, benign_fault and compound; availability incidents the family
+    availability. IDAF's detection of an integrity incident is an I or R alert on a block the
+    incident damaged or a path it changed; of an availability incident, a node alert on a target.
+  - H4 integrity baseline: the first DataNode or NameNode log line reporting a checksum error or
+    reportBadBlocks for a block the incident damaged on disk (the block scanner's 504 h default
+    never comes round in a run; API attacks are invisible to checksums and censored).
+  - H4 availability baseline ("threshold monitoring"): per node, container down, a DataNode
+    heartbeat failure in its log, or any of 13 node metrics (CPU, memory, heartbeat and block-op
+    times, network drops and errors, CPU throttling, volume failures, SMART 5/187/197/198
+    increases) above a threshold. The thresholds are one common upper quantile of each metric on
+    healthy validation node-windows, chosen so the monitor fires on at most 1 % of them (IDAF's
+    alert budget); evaluated every 10 s on test runs. Fitted once to
+    `idaf-tb-models/v2/baselines/threshold_monitor.json`.
+  - Valid runs are those whose latest batch-log entry is ok (9/9 scenarios, no injector error).
