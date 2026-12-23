@@ -30,3 +30,14 @@ def test_failed_attempt_is_archived(tmp_path):
     with tarfile.open(f) as t:
         names = t.getnames()
     assert "r1.attempt1/run_meta.json" in names and "r1.attempt1/run_output.txt" in names
+
+
+def test_test_set_runs_each_schedule_then_its_three_replays():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "testbed"))
+    import run_batch as b
+    o = [p.stem for p in b.order(["test"])]
+    assert len(o) == 48 and all(p.exists() for p in b.order(["test"]))
+    assert o[:4] == ["test-dn3-low-01", "replay-hdfs_reactive-test-dn3-low-01",
+                     "replay-checksum_only-test-dn3-low-01", "replay-idaf-test-dn3-low-01"]

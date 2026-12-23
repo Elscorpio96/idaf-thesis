@@ -2,6 +2,13 @@
 """Run IDAF-TB plans one after another (build step 10), validate each run and archive it.
 
   python testbed/run_batch.py --sets train val --archive /mnt/project-files/idaf-tb-runs
+  python testbed/run_batch.py --sets test --archive /mnt/project-files/idaf-tb-test-runs \
+      --idaf-models /mnt/project-files/idaf-tb-models/v2
+
+"test" runs each test schedule followed by its three H3 replays (HDFS reactive, checksum-only,
+IDAF), with the live IDAF service on the frozen models; the test run itself uses the reactive policy
+(observe only). Nothing here reads a test run's data beyond the infrastructure checks of
+validate_run.py; analysis opens them later, once its scripts are committed.
 
 Order interleaves the four conditions (3/5 DataNodes x low/high workload), so a partial batch stays
 balanced. A run that already has an archive is skipped, so the batch can be restarted. A run that
@@ -25,9 +32,18 @@ PLANS = ROOT / "data" / "idaf_tb" / "plans"
 RUNS = ROOT / "data" / "idaf_tb" / "runs"
 
 
+REPLAYS = ("hdfs_reactive", "checksum_only", "idaf")
+
+
 def order(sets: list[str]) -> list[Path]:
     out = []
     for s in sets:
+        if s == "test":                                 # schedule by schedule: test run, then its replays
+            for t in [p for p in order(["test-only"])]:
+                out += [t] + [PLANS / f"replay-{pol}-{t.name}" for pol in REPLAYS]
+            continue
+        if s == "test-only":
+            s = "test"
         conds = [f"{s}-dn3-low", f"{s}-dn3-high", f"{s}-dn5-low", f"{s}-dn5-high"]
         by = {c: sorted(PLANS.glob(f"{c}-*.json")) for c in conds}
         for i in range(max(len(v) for v in by.values())):
@@ -56,11 +72,12 @@ def keep_failed(d: Path, archive: Path, rid: str, attempt: int, output: str) -> 
     tmp.rename(out / f"{rid}.attempt{attempt}.tar.gz")
 
 
-def run_one(plan: Path, archive: Path) -> bool:
+def run_one(plan: Path, archive: Path, idaf_models: str | None = None) -> bool:
     rid = plan.stem
+    extra = ["--idaf-models", idaf_models] if idaf_models else []
     for attempt in (1, 2):
-        r = subprocess.run([sys.executable, str(HERE / "run_plan.py"), str(plan), "--out-root", str(RUNS), "--force"],
-                           capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(HERE / "run_plan.py"), str(plan), "--out-root", str(RUNS), "--force",
+                            *extra], capture_output=True, text=True)
         d = RUNS / rid
         tail = (r.stdout + r.stderr)[-2000:]
         ok = r.returncode == 0 and (d / "run_meta.json").exists()
@@ -95,7 +112,10 @@ def main():
     ap.add_argument("--sets", nargs="+", default=["train", "val"])
     ap.add_argument("--archive", required=True)
     ap.add_argument("--only", nargs="*", help="run ids to run (default: all of the sets)")
+    ap.add_argument("--idaf-models", default=None, help="frozen fit_all models: run the live IDAF service in every run")
     a = ap.parse_args()
+    if "test" in a.sets and not a.idaf_models:
+        sys.exit("test runs and H3 replays need --idaf-models (the frozen models)")
     archive = Path(a.archive)
     archive.mkdir(parents=True, exist_ok=True)
     for plan in order(a.sets):
@@ -103,7 +123,7 @@ def main():
             continue
         if (archive / f"{plan.stem}.tar.gz").exists():
             continue
-        run_one(plan, archive)
+        run_one(plan, archive, a.idaf_models)
 
 
 if __name__ == "__main__":
