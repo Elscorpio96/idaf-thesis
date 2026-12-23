@@ -72,6 +72,10 @@ def keep_failed(d: Path, archive: Path, rid: str, attempt: int, output: str) -> 
     tmp.rename(out / f"{rid}.attempt{attempt}.tar.gz")
 
 
+def docker_up() -> bool:
+    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+
+
 def run_one(plan: Path, archive: Path, idaf_models: str | None = None) -> bool:
     rid = plan.stem
     extra = ["--idaf-models", idaf_models] if idaf_models else []
@@ -123,6 +127,8 @@ def main():
             continue
         if (archive / f"{plan.stem}.tar.gz").exists():
             continue
+        if not docker_up():     # not an attempt: no cluster can start, so stop rather than burn the re-run
+            sys.exit("Docker daemon not reachable; start dockerd and restart the batch")
         run_one(plan, archive, a.idaf_models)
 
 
