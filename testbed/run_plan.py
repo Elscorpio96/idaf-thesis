@@ -169,7 +169,7 @@ def main():
     if a.idaf_models:
         if not kafka:
             sys.exit("--idaf-models needs Kafka")
-        policy = a.policy or plan.get("policy") or "reactive"
+        policy = a.policy or {"hdfs_reactive": "reactive"}.get(plan.get("policy"), plan.get("policy")) or "reactive"
         meta["idaf_service"] = {"models": str(Path(a.idaf_models).resolve()), "policy": policy}
         (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=1, default=str))
         svc = subprocess.Popen([sys.executable, "-m", "idaf.service.run_live", "--run-dir", str(run_dir),
