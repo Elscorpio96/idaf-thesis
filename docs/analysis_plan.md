@@ -217,7 +217,10 @@ thresholds are learned on training and validation runs and logged before the tes
     negatives, the same as development. XGBoost (10 seeds) is compared with Random Forest (10
     seeds), Random Survival Forest (fixed settings, 1 seed) and the SMART rule. The primary metric is
     recall at 1 % false-alarm rate; ROC-AUC is secondary, with DeLong tests of XGBoost against each
-    model (Holm over 3). Lead time at the 30-day horizon is the number of days before failure of the
+    model (Holm over 3), and a two-sided exact Wilcoxon over the 10 seeds for XGBoost against
+    Random Forest. (The first draft of this entry named a Friedman test here, which needs at least
+    3 models; it was corrected the same day, during the validation smoke test, before the test
+    period was opened.) Lead time at the 30-day horizon is the number of days before failure of the
     first alert, at the validation threshold of 1 % false alarms.
   - E2 Alibaba (resource forecasting only). The test period is days 7 and 8 (minutes 8640 to 11519),
     with a rolling origin every minute. MASE uses the training days' naive scale. XGBoost (10

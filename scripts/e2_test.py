@@ -14,8 +14,8 @@ Backblaze (horizons 7, 14, 30 days):
   SMART 5/187/197/198 raw > 0; one operating point). XGBoost and Random Forest: 10 seeds.
 - Metrics: recall at 1 % false alarm rate (primary), ROC-AUC, PR-AUC on the sample; recall and false
   alarm rate at the threshold that gives 1 % false alarms on the validation sample.
-- Tests (seed 0): DeLong ROC-AUC XGBoost vs each other model, Holm over 3, per horizon. Friedman on
-  recall at 1 % FAR over seeds for XGBoost vs Random Forest.
+- Tests (seed 0): DeLong ROC-AUC XGBoost vs each other model, Holm over 3, per horizon. Two-sided
+  exact Wilcoxon on recall at 1 % FAR over the 10 seeds, XGBoost vs Random Forest.
 - Lead time (30-day horizon, validation threshold): for each failed test drive, days before its
   failure of the first alert in its last 30 days; share of failed drives alerted.
 
@@ -157,7 +157,11 @@ def backblaze(res: dict, out: Path) -> None:
         ph = S.holm({b: v["p"] for b, v in dl.items()})
         hr["delong_xgboost_vs"] = {b: {**dl[b], "p_holm": ph[b]} for b in others}
         rec = np.array([[x["recall_at_1pct_far"] for x in hr["per_seed"][m]] for m in ("xgboost", "random_forest")]).T
-        hr["friedman_xgb_vs_rf_recall"] = S.friedman_nemenyi(rec) if np.ptp(rec) > 0 else {"note": "all equal"}
+        dd = rec[:, 0] - rec[:, 1]
+        hr["wilcoxon_xgb_vs_rf_recall_over_seeds"] = {
+            "median_diff": float(np.median(dd)),
+            "p_two_sided_exact": float(__import__("scipy.stats", fromlist=["wilcoxon"]).wilcoxon(dd[dd != 0], method="exact").pvalue)
+            if (dd != 0).sum() else 1.0}
         hr["summary"] = {m: {k: {"mean": float(np.mean([x[k] for x in v])), "sd": float(np.std([x[k] for x in v], ddof=1))}
                              for k in ("recall_at_1pct_far", "roc_auc", "pr_auc_on_sample")}
                          for m, v in hr["per_seed"].items()}
