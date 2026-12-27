@@ -1,0 +1,71 @@
+{
+ "exploratory": true,
+ "commit": "84ad278645c6a5cd728d449447887e84cd211182",
+ "tag": "w30-h1800",
+ "n_test_runs": 12,
+ "metric": "per-run block-window PR-AUC of R (H1 label)",
+ "variants": {
+  "full_refit": {
+   "median": 0.03661945636261532,
+   "median_base_rate": 0.027693880231383642,
+   "per_run": {
+    "test-dn3-high-01": 0.5084319198525137,
+    "test-dn3-high-02": 0.00802976592087756,
+    "test-dn3-high-03": 0.007677273299875571,
+    "test-dn3-low-01": 0.35063009110924437,
+    "test-dn3-low-02": 0.03714879853445303,
+    "test-dn3-low-03": 0.02668138725336744,
+    "test-dn5-high-01": 0.4260073597798921,
+    "test-dn5-high-02": 0.0031884737500729936,
+    "test-dn5-high-03": 0.0034545026001425684,
+    "test-dn5-low-01": 0.05010526367129829,
+    "test-dn5-low-02": 0.03609011419077762,
+    "test-dn5-low-03": 0.41625665888908664
+   },
+   "per_run_base_rate": {
+    "test-dn3-high-01": 0.3526331736559934,
+    "test-dn3-high-02": 0.0047103772941256734,
+    "test-dn3-high-03": 0.0049225084110087695,
+    "test-dn3-low-01": 0.20279708367402563,
+    "test-dn3-low-02": 0.05386698284011344,
+    "test-dn3-low-03": 0.02699581348347048,
+    "test-dn5-high-01": 0.036632311281224156,
+    "test-dn5-high-02": 0.0038146119385920234,
+    "test-dn5-high-03": 0.004372347854111833,
+    "test-dn5-low-01": 0.02723895996698308,
+    "test-dn5-low-02": 0.028148800495784203,
+    "test-dn5-low-03": 0.09216080245471396
+   }
+  }
+ },
+ "fit_logs": {
+  "full_refit": {
+   "integrity": {
+    "best_params": {
+     "n_estimators": 192,
+     "max_depth": 3,
+     "learning_rate": 0.010094106875220896,
+     "subsample": 0.9811692127096789,
+     "colsample_bytree": 0.7502921704115254
+    },
+    "val_mean_run_pr_auc": 0.12368963124817417
+   },
+   "availability": {
+    "best_params": {
+     "n_estimators": 332,
+     "max_depth": 2,
+     "learning_rate": 0.2163952952263288,
+     "subsample": 0.5184901737357517,
+     "colsample_bytree": 0.7507393591820217
+    },
+    "val_mean_run_pr_auc": 0.2845827482347342
+   },
+   "fusion": {
+    "alpha": -6.375285921249293,
+    "beta": 6.038908914360706,
+    "gamma": 1.4780490844873486,
+    "bias": -2.463579359353647
+   }
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "exploratory": true,
+ "commit": "84ad278645c6a5cd728d449447887e84cd211182",
+ "tag": "w60-h3600",
+ "n_test_runs": 12,
+ "metric": "per-run block-window PR-AUC of R (H1 label)",
+ "variants": {
+  "full_refit": {
+   "median": 0.04220652506306935,
+   "median_base_rate": 0.03405825713647975,
+   "per_run": {
+    "test-dn3-high-01": 0.611669695149367,
+    "test-dn3-high-02": 0.01752644115039844,
+    "test-dn3-high-03": 0.01756743092402799,
+    "test-dn3-low-01": 0.44686692545254086,
+    "test-dn3-low-02": 0.07443904016889388,
+    "test-dn3-low-03": 0.0339501850220264,
+    "test-dn5-high-01": 0.4941882415363071,
+    "test-dn5-high-02": 0.021681487579512538,
+    "test-dn5-high-03": 0.005812203812323357,
+    "test-dn5-low-01": 0.03429366584628777,
+    "test-dn5-low-02": 0.05011938427985094,
+    "test-dn5-low-03": 0.4153899954033187
+   },
+   "per_run_base_rate": {
+    "test-dn3-high-01": 0.5204461699150622,
+    "test-dn3-high-02": 0.005600180408496381,
+    "test-dn3-high-03": 0.006204981341664497,
+    "test-dn3-low-01": 0.23451892691454312,
+    "test-dn3-low-02": 0.06318048411020293,
+    "test-dn3-low-03": 0.0363071131139125,
+    "test-dn5-high-01": 0.0380320326590563,
+    "test-dn5-high-02": 0.0048389157149791775,
+    "test-dn5-high-03": 0.00657047560743915,
+    "test-dn5-low-01": 0.03044809170248795,
+    "test-dn5-low-02": 0.031809401159047006,
+    "test-dn5-low-03": 0.1184279261285069
+   }
+  }
+ },
+ "fit_logs": {
+  "full_refit": {
+   "integrity": {
+    "best_params": {
+     "n_estimators": 235,
+     "max_depth": 2,
+     "learning_rate": 0.23546810009165617,
+     "subsample": 0.5773037942176892,
+     "colsample_bytree": 0.543380235621963
+    },
+    "val_mean_run_pr_auc": 0.17569464441232252
+   },
+   "availability": {
+    "best_params": {
+     "n_estimators": 266,
+     "max_depth": 2,
+     "learning_rate": 0.24731579468330256,
+     "subsample": 0.7430278934524093,
+     "colsample_bytree": 0.9457501827095656
+    },
+    "val_mean_run_pr_auc": 0.31592558183705155
+   },
+   "fusion": {
+    "alpha": -14.224222887639725,
+    "beta": 0.4280767635805014,
+    "gamma": 56.73973630906854,
+    "bias": -1.5493123067772947
+   }
+  }
+ }
+}

@@ -189,3 +189,14 @@ thresholds are learned on training and validation runs and logged before the tes
     CPU and memory use was not recorded in the test runs, so compute cost (E5) remains open.
   - E6 ablations can remove only components that ran in the tested system (I, A, the interaction
     term, node features, the hold policy). Any further analysis of the test runs is exploratory.
+- **27 December 2026 (E6, exploratory, after the test runs were opened).** E6 removes only the
+  components that ran in the tested system. The variants are: γ = 0; I without the hash-scanner
+  and checksum features (the closest stand-in for "no Layer 0 checks"); I without the audit
+  features; A from the block map only; A without SMART; and no calibration before fusion. Each is
+  refitted with `fit_all`'s procedure and the same 50-trial budget. The sensitivity checks cover
+  fusion weights ±20 % (one weight at a time), validation FPR budgets of 0.5, 1, 2 and 5 %,
+  windows of 30 s and 5 min, and horizons of 15 and 60 min (features rebuilt, full refit). The
+  metric is the H1 per-run PR-AUC, with a two-sided exact Wilcoxon against the full system,
+  uncorrected and descriptive. The earlier entry calls the hold policy and the H2 comparison
+  ablations, and they are reported from H3 and H2. Results are in
+  `docs/results/e6_ablation_sensitivity.md`.
