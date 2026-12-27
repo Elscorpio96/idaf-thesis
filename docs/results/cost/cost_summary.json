@@ -1,0 +1,82 @@
+{
+ "exploratory": true,
+ "skip_first_s": 600,
+ "runs": [
+  {
+   "run_id": "pilot-dn5-high-02",
+   "n_datanodes": 5,
+   "workload": "high",
+   "service_seconds_sampled": 7223.400000000001,
+   "cpu_cores_mean": 0.3957015151515151,
+   "cpu_cores_p95_per_minute": 0.5245000000000009,
+   "cpu_cores_max_per_minute": 0.6681666666666691,
+   "rss_mib_mean": 397.34050100333184,
+   "rss_mib_max": 537.109375,
+   "host_cpu_busy_mean": 0.19871699227623804,
+   "alerts_with_latency": 2491,
+   "latency_ms_p50": 44.21234130859375,
+   "latency_ms_p95": 546.9318628311157,
+   "compute_ms_p95": 48.97030000211089,
+   "service_meta": {
+    "policy": null
+   }
+  },
+  {
+   "run_id": "scal-dn7-high-01",
+   "n_datanodes": 7,
+   "workload": "high",
+   "service_seconds_sampled": 3624.3,
+   "cpu_cores_mean": 0.4114066666666667,
+   "cpu_cores_p95_per_minute": 0.4806833333333327,
+   "cpu_cores_max_per_minute": 0.524333333333334,
+   "rss_mib_mean": 325.7710813080624,
+   "rss_mib_max": 401.16015625,
+   "host_cpu_busy_mean": 0.20673775713337758,
+   "alerts_with_latency": 2263,
+   "latency_ms_p50": 41.56804084777832,
+   "latency_ms_p95": 373.3072280883803,
+   "compute_ms_p95": 90.42551900347462,
+   "service_meta": {
+    "policy": null
+   }
+  },
+  {
+   "run_id": "scal-dn7-high-02",
+   "n_datanodes": 7,
+   "workload": "high",
+   "service_seconds_sampled": 3624.0,
+   "cpu_cores_mean": 0.41029333333333334,
+   "cpu_cores_p95_per_minute": 0.5609083333333355,
+   "cpu_cores_max_per_minute": 0.6269999999999982,
+   "rss_mib_mean": 323.3292408862807,
+   "rss_mib_max": 396.51171875,
+   "host_cpu_busy_mean": 0.2227585600530856,
+   "alerts_with_latency": 2590,
+   "latency_ms_p50": 41.70703887939453,
+   "latency_ms_p95": 387.51792907714747,
+   "compute_ms_p95": 22.74310090324433,
+   "service_meta": {
+    "policy": null
+   }
+  },
+  {
+   "run_id": "scal-dn7-high-03",
+   "n_datanodes": 7,
+   "workload": "high",
+   "service_seconds_sampled": 3624.3,
+   "cpu_cores_mean": 0.3751900000000001,
+   "cpu_cores_p95_per_minute": 0.4560416666666657,
+   "cpu_cores_max_per_minute": 0.5311666666666668,
+   "rss_mib_mean": 309.6479944029851,
+   "rss_mib_max": 375.58203125,
+   "host_cpu_busy_mean": 0.18877107794361528,
+   "alerts_with_latency": 2691,
+   "latency_ms_p50": 42.08183288574219,
+   "latency_ms_p95": 393.3439254760742,
+   "compute_ms_p95": 22.474733497801935,
+   "service_meta": {
+    "policy": null
+   }
+  }
+ ]
+}
