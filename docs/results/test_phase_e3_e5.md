@@ -79,6 +79,18 @@ compound attack on failing node 0.75 / 0.00, ransomware rewrite 0.67 / 0.00, mal
 0.75 / 0.75, node failure 0.12 / 1.00, network fault 0.50 / 1.00, resource exhaustion
 0.12 / 0.62.
 
+## What was tested (logged 27 December 2026, after the test data were opened)
+
+The tested IDAF is simpler than the frozen design. The full list is in the analysis plan's
+Changes entry of 27 December; in short: I(b) is one XGBoost model (no Isolation Forest, LSTM or
+Merkle log on the testbed); A(b) is learned from the holders' node state rather than derived from
+disk and node failure probabilities; the node model is one fixed XGBoost; the C3 policy is a hold
+on high-I files, not a choice of source replica; quarantine, SHAP and retraining were not built;
+the audit-rule, Isolation Forest and SMART-threshold baselines were not run. The fitted fusion
+weights are α = −20.84, β = −2.64, γ = 131.71: R rises with I only where A > 0.16 and with A only
+where I > 0.02, so it acts mainly as a joint I-and-A score. The registered results above stand as
+they are, for this system.
+
 ## What this means for the thesis
 
 None of H1 to H4 is supported by the registered tests. The parts that held up are the

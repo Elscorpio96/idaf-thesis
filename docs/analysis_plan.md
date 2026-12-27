@@ -152,3 +152,40 @@ thresholds are learned on training and validation runs and logged before the tes
     alert budget); evaluated every 10 s on test runs. Fitted once to
     `idaf-tb-models/v2/baselines/threshold_monitor.json`.
   - Valid runs are those whose latest batch-log entry is ok (9/9 scenarios, no injector error).
+- **27 December 2026 (logged AFTER the test runs were opened and analysed; no registered test or
+  result changed).** A comparison of the frozen methodology (v1.0, 9 December) with the code that
+  was tested found differences that had not been entered as dated changes. They are recorded here
+  so that the registered results are read as results for the system actually tested. Checked
+  against `idaf/engines/idaf_tb.py`, `idaf/service/`, `idaf/fusion/fuse.py`,
+  `idaf/analysis/experiments.py`, `testbed/` and frozen models v2.
+  - Integrity engine: the methodology combines an Isolation Forest, an LSTM autoencoder and
+    XGBoost with a Merkle hash log. The tested I(b) is one XGBoost model on 10 block features
+    (replica hash mismatch from the replica scanner, unexplained changes, audit counts, bad-block
+    log lines, block age). Isolation Forest and the LSTM models exist only for the Loghub engine
+    check (E1); no unsupervised detector and no Merkle log ran on the testbed.
+  - I(b) predicts the H1 at-risk label; it does not name a threat class. The 3-class models are
+    used only for H2.
+  - Availability engine: the methodology derives A(b) from disk and node failure probabilities
+    and the block map. The tested A(b) is an XGBoost model learned from the holder count and the
+    holders' node features. The Backblaze disk and Alibaba resource models (E2) are not part of
+    the live framework.
+  - Node model: one XGBoost with fixed parameters (no LSTM, no tuning).
+  - Fusion weights (v2, fitted on validation runs): α = −20.84, β = −2.64, γ = 131.71, bias
+    −1.51. Both linear weights are negative, so R rises with I only where A > 20.84 / 131.71 ≈ 0.16,
+    and with A only where I > 2.64 / 131.71 ≈ 0.02. R therefore behaves mainly as an interaction
+    (joint I and A) score, not a weighted sum of two positive signals. The H1 test is unaffected,
+    but H1 results must be read with this in mind.
+  - C3 policy: the methodology (and H3's heading above) describes choosing the source replica with
+    the lowest integrity score. The tested `idaf` policy holds files with a high I back from extra
+    copying (`docs/policy_design.md`, with its own dated changes). H3 therefore tests a hold
+    policy, not replica source choice.
+  - Not built: quarantine, session suspension, restoration, SHAP explanations, retraining.
+  - Baselines from the methodology's baseline table not run on the testbed: audit-rule detection,
+    Isolation Forest, SMART thresholds alone. The registered H3/H4 baselines (HDFS defaults,
+    checksum-only, threshold monitor) did run.
+  - Testbed: packet loss without added delay (iptables, the kernel lacks `sch_netem`); network
+    counters instead of flow records; no content features such as entropy; two load levels
+    instead of three; the IDAF service ran as a host process with no resource limits and its
+    CPU and memory use was not recorded in the test runs, so compute cost (E5) remains open.
+  - E6 ablations can remove only components that ran in the tested system (I, A, the interaction
+    term, node features, the hold policy). Any further analysis of the test runs is exploratory.
