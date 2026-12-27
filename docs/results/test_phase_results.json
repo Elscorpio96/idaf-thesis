@@ -1,0 +1,3199 @@
+{
+ "runs": [
+  "replay-checksum_only-test-dn3-high-01",
+  "replay-checksum_only-test-dn3-high-02",
+  "replay-checksum_only-test-dn3-high-03",
+  "replay-checksum_only-test-dn3-low-01",
+  "replay-checksum_only-test-dn3-low-02",
+  "replay-checksum_only-test-dn3-low-03",
+  "replay-checksum_only-test-dn5-high-01",
+  "replay-checksum_only-test-dn5-high-02",
+  "replay-checksum_only-test-dn5-high-03",
+  "replay-checksum_only-test-dn5-low-01",
+  "replay-checksum_only-test-dn5-low-02",
+  "replay-checksum_only-test-dn5-low-03",
+  "replay-hdfs_reactive-test-dn3-high-01",
+  "replay-hdfs_reactive-test-dn3-high-02",
+  "replay-hdfs_reactive-test-dn3-high-03",
+  "replay-hdfs_reactive-test-dn3-low-01",
+  "replay-hdfs_reactive-test-dn3-low-02",
+  "replay-hdfs_reactive-test-dn3-low-03",
+  "replay-hdfs_reactive-test-dn5-high-01",
+  "replay-hdfs_reactive-test-dn5-high-02",
+  "replay-hdfs_reactive-test-dn5-high-03",
+  "replay-hdfs_reactive-test-dn5-low-01",
+  "replay-hdfs_reactive-test-dn5-low-02",
+  "replay-hdfs_reactive-test-dn5-low-03",
+  "replay-idaf-test-dn3-high-01",
+  "replay-idaf-test-dn3-high-02",
+  "replay-idaf-test-dn3-high-03",
+  "replay-idaf-test-dn3-low-01",
+  "replay-idaf-test-dn3-low-02",
+  "replay-idaf-test-dn3-low-03",
+  "replay-idaf-test-dn5-high-01",
+  "replay-idaf-test-dn5-high-02",
+  "replay-idaf-test-dn5-high-03",
+  "replay-idaf-test-dn5-low-01",
+  "replay-idaf-test-dn5-low-02",
+  "replay-idaf-test-dn5-low-03",
+  "test-dn3-high-01",
+  "test-dn3-high-02",
+  "test-dn3-high-03",
+  "test-dn3-low-01",
+  "test-dn3-low-02",
+  "test-dn3-low-03",
+  "test-dn5-high-01",
+  "test-dn5-high-02",
+  "test-dn5-high-03",
+  "test-dn5-low-01",
+  "test-dn5-low-02",
+  "test-dn5-low-03"
+ ],
+ "n_valid_test_runs": 12,
+ "H1": {
+  "per_run": [
+   {
+    "run_id": "test-dn3-high-01",
+    "n": 202972,
+    "base_rate": 0.35147705100000004,
+    "base_rate_secondary": 0.3516100743,
+    "R": 0.5266972174,
+    "R_secondary": 0.5267741678,
+    "I": 0.3787672241,
+    "I_secondary": 0.3789210589,
+    "A": 0.521240295,
+    "A_secondary": 0.5213267484,
+    "R_gamma0": 0.527588504,
+    "R_gamma0_secondary": 0.5276656675,
+    "OR": 0.4457290347,
+    "OR_secondary": 0.4458070058,
+    "R_ci": [
+     0.5112870052,
+     0.5424379363
+    ]
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "n": 186244,
+    "base_rate": 0.0048484783,
+    "base_rate_secondary": 0.0051223127,
+    "R": 0.009790330600000001,
+    "R_secondary": 0.0095729005,
+    "I": 0.0196896431,
+    "I_secondary": 0.0208052965,
+    "A": 0.0131652234,
+    "A_secondary": 0.012779322800000001,
+    "R_gamma0": 0.0093485598,
+    "R_gamma0_secondary": 0.009156374200000001,
+    "OR": 0.0091354716,
+    "OR_secondary": 0.0091740993,
+    "R_ci": [
+     0.008073962300000001,
+     0.0132984845
+    ]
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "n": 184368,
+    "base_rate": 0.0050279875,
+    "base_rate_secondary": 0.0052124013,
+    "R": 0.0068276167000000006,
+    "R_secondary": 0.0069699287,
+    "I": 0.0072776576,
+    "I_secondary": 0.007823848000000001,
+    "A": 0.007671311300000001,
+    "A_secondary": 0.0077913799,
+    "R_gamma0": 0.0070554918,
+    "R_gamma0_secondary": 0.0071922922,
+    "OR": 0.0050381976000000005,
+    "OR_secondary": 0.0052220583000000004,
+    "R_ci": [
+     0.0062291659,
+     0.0075041972
+    ]
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "n": 29746,
+    "base_rate": 0.2047670275,
+    "base_rate_secondary": 0.21179318230000002,
+    "R": 0.4767485182,
+    "R_secondary": 0.47048263960000003,
+    "I": 0.2266592845,
+    "I_secondary": 0.2468557087,
+    "A": 0.4593968423,
+    "A_secondary": 0.4569328017,
+    "R_gamma0": 0.4692178843,
+    "R_gamma0_secondary": 0.46262453070000004,
+    "OR": 0.2781399993,
+    "OR_secondary": 0.2889380563,
+    "R_ci": [
+     0.42637904400000004,
+     0.5246921835
+    ]
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "n": 31687,
+    "base_rate": 0.054722757000000004,
+    "base_rate_secondary": 0.057910184,
+    "R": 0.0546107917,
+    "R_secondary": 0.0597732272,
+    "I": 0.1113507225,
+    "I_secondary": 0.1354645367,
+    "A": 0.0486929174,
+    "A_secondary": 0.052278687500000004,
+    "R_gamma0": 0.0389716948,
+    "R_gamma0_secondary": 0.040894538700000004,
+    "OR": 0.054158334,
+    "OR_secondary": 0.0585970185,
+    "R_ci": [
+     0.0488121274,
+     0.0632599167
+    ]
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "n": 35062,
+    "base_rate": 0.0273230278,
+    "base_rate_secondary": 0.0307170156,
+    "R": 0.027857660200000002,
+    "R_secondary": 0.0285796392,
+    "I": 0.0838953035,
+    "I_secondary": 0.1461510851,
+    "A": 0.034179181600000004,
+    "A_secondary": 0.036057947,
+    "R_gamma0": 0.0251240047,
+    "R_gamma0_secondary": 0.0261080492,
+    "OR": 0.0414802134,
+    "OR_secondary": 0.0684298924,
+    "R_ci": [
+     0.0249443802,
+     0.032403643100000004
+    ]
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "n": 185186,
+    "base_rate": 0.0371842364,
+    "base_rate_secondary": 0.0374596352,
+    "R": 0.45097768650000003,
+    "R_secondary": 0.4481317081,
+    "I": 0.0346947552,
+    "I_secondary": 0.0360936595,
+    "A": 0.4258875609,
+    "A_secondary": 0.42335630090000004,
+    "R_gamma0": 0.45150458260000004,
+    "R_gamma0_secondary": 0.4486559163,
+    "OR": 0.2991700143,
+    "OR_secondary": 0.30155982600000003,
+    "R_ci": [
+     0.42154789270000004,
+     0.48037617650000003
+    ]
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "n": 195705,
+    "base_rate": 0.0039702614,
+    "base_rate_secondary": 0.0043381620000000004,
+    "R": 0.0039977436,
+    "R_secondary": 0.0044520425,
+    "I": 0.0326904429,
+    "I_secondary": 0.0356086784,
+    "A": 0.0044004485,
+    "A_secondary": 0.0049898628000000006,
+    "R_gamma0": 0.0035128337,
+    "R_gamma0_secondary": 0.0039443427,
+    "OR": 0.0039702614,
+    "OR_secondary": 0.005107557,
+    "R_ci": [
+     0.0033619299,
+     0.0065013949000000005
+    ]
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "n": 189484,
+    "base_rate": 0.004443647,
+    "base_rate_secondary": 0.0045914167,
+    "R": 0.0035708306000000003,
+    "R_secondary": 0.0036814492000000003,
+    "I": 0.0075895062,
+    "I_secondary": 0.0078896204,
+    "A": 0.0039089041,
+    "A_secondary": 0.0040329529,
+    "R_gamma0": 0.0035418172,
+    "R_gamma0_secondary": 0.0036491454,
+    "OR": 0.004443647,
+    "OR_secondary": 0.0045914167,
+    "R_ci": [
+     0.0033288793,
+     0.0038822309000000003
+    ]
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "n": 30708,
+    "base_rate": 0.027582389000000002,
+    "base_rate_secondary": 0.0353328123,
+    "R": 0.0367443738,
+    "R_secondary": 0.0381243848,
+    "I": 0.0275831728,
+    "I_secondary": 0.13944711610000002,
+    "A": 0.035400180600000004,
+    "A_secondary": 0.0395379142,
+    "R_gamma0": 0.0322313451,
+    "R_gamma0_secondary": 0.033237940800000004,
+    "OR": 0.027494965200000002,
+    "OR_secondary": 0.0826861635,
+    "R_ci": [
+     0.0305938873,
+     0.0443392669
+    ]
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "n": 31060,
+    "base_rate": 0.028493238900000002,
+    "base_rate_secondary": 0.0339343207,
+    "R": 0.0322584427,
+    "R_secondary": 0.0336566128,
+    "I": 0.0353310391,
+    "I_secondary": 0.0749533173,
+    "A": 0.031802776000000005,
+    "A_secondary": 0.0360693123,
+    "R_gamma0": 0.0294662474,
+    "R_gamma0_secondary": 0.0308610378,
+    "OR": 0.0286082992,
+    "OR_secondary": 0.042063211600000004,
+    "R_ci": [
+     0.0288941984,
+     0.0374782039
+    ]
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "n": 32543,
+    "base_rate": 0.09246228070000001,
+    "base_rate_secondary": 0.09495129520000001,
+    "R": 0.3468903646,
+    "R_secondary": 0.3515267018,
+    "I": 0.1079577532,
+    "I_secondary": 0.1265379387,
+    "A": 0.3190779435,
+    "A_secondary": 0.3166231959,
+    "R_gamma0": 0.3291205448,
+    "R_gamma0_secondary": 0.3245100177,
+    "OR": 0.1834382329,
+    "OR_secondary": 0.18822700450000002,
+    "R_ci": [
+     0.3093511229,
+     0.3834435319
+    ]
+   }
+  ],
+  "test": {
+   "I": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 46.0,
+    "p": 0.31103515625,
+    "median_diff": -0.0017613186500000009,
+    "median_diff_ci": [
+     -0.0192960059,
+     0.19343130234999997
+    ],
+    "rank_biserial": 0.1794871794871795,
+    "p_holm": 0.31103515625,
+    "supported": false
+   },
+   "A": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 56.0,
+    "p": 0.101806640625,
+    "median_diff": 0.000899929949999996,
+    "median_diff_ci": [
+     -0.0006231997500000001,
+     0.011634775100000015
+    ],
+    "rank_biserial": 0.4358974358974359,
+    "p_holm": 0.20361328125,
+    "supported": false
+   },
+   "R_gamma0": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 65.0,
+    "p": 0.021240234375,
+    "median_diff": 0.0016092827000000005,
+    "median_diff_ci": [
+     -9.94308499999996e-05,
+     0.006021831300000013
+    ],
+    "rank_biserial": 0.6666666666666666,
+    "p_holm": 0.068359375,
+    "supported": false
+   },
+   "OR": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 66.0,
+    "p": 0.01708984375,
+    "median_diff": 0.0027197813000000006,
+    "median_diff_ci": [
+     0.00023996994999999927,
+     0.11638792744999998
+    ],
+    "rank_biserial": 0.6923076923076923,
+    "p_holm": 0.068359375,
+    "supported": false
+   }
+  },
+  "exploratory_secondary_label": {
+   "I": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 42.0,
+    "p": 0.425048828125,
+    "median_diff": -0.0077202836,
+    "median_diff_ci": [
+     -0.058494007,
+     0.1857400199
+    ],
+    "rank_biserial": 0.07692307692307693,
+    "p_holm": 0.509033203125,
+    "supported": false
+   },
+   "A": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 49.0,
+    "p": 0.23486328125,
+    "median_diff": -0.00044466199999999997,
+    "median_diff_ci": [
+     -0.001913114450000003,
+     0.010522188800000012
+    ],
+    "rank_biserial": 0.2564102564102564,
+    "p_holm": 0.509033203125,
+    "supported": false
+   },
+   "R_gamma0": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 65.0,
+    "p": 0.021240234375,
+    "median_diff": 0.0014896449,
+    "median_diff_ci": [
+     -9.502985000000002e-05,
+     0.006372276449999995
+    ],
+    "rank_biserial": 0.6666666666666666,
+    "p_holm": 0.0849609375,
+    "supported": false
+   },
+   "OR": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 52.0,
+    "p": 0.169677734375,
+    "median_diff": 0.0007875049500000002,
+    "median_diff_ci": [
+     -0.004658283150000002,
+     0.11376952204999999
+    ],
+    "rank_biserial": 0.3333333333333333,
+    "p_holm": 0.509033203125,
+    "supported": false
+   }
+  },
+  "supported": false
+ },
+ "H2": {
+  "per_run": [
+   {
+    "run_id": "test-dn3-high-01",
+    "n_items": 134,
+    "n_malicious": 65,
+    "n_accidental": 2,
+    "fpr90_with_availability": 0.3768115942,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.4234432234,
+    "fpr90_integrity_only": 0.2608695652,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.44490066770000003
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "n_items": 134,
+    "n_malicious": 57,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.1428571429,
+    "fpr_accidental_with_availability": 0.7000000000000001,
+    "macro_f1_with_availability": 0.5392348392,
+    "fpr90_integrity_only": 0.48051948050000004,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.5008768129
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "n_items": 124,
+    "n_malicious": 50,
+    "n_accidental": 12,
+    "fpr90_with_availability": 0.9189189189,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.44867724870000003,
+    "fpr90_integrity_only": 0.8243243243,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.3519988133
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "n_items": 166,
+    "n_malicious": 71,
+    "n_accidental": 12,
+    "fpr90_with_availability": 0.2,
+    "fpr_accidental_with_availability": 0.8333333333,
+    "macro_f1_with_availability": 0.4560683761,
+    "fpr90_integrity_only": 0.6000000000000001,
+    "fpr_accidental_integrity_only": 0.9166666667000001,
+    "macro_f1_integrity_only": 0.4172286213
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "n_items": 204,
+    "n_malicious": 92,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.4553571429,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.4451347405,
+    "fpr90_integrity_only": 0.40178571430000004,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.4683174943
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "n_items": 100,
+    "n_malicious": 40,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.4333333333,
+    "fpr_accidental_with_availability": 0.8,
+    "macro_f1_with_availability": 0.5446998723,
+    "fpr90_integrity_only": 0.5166666667,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.4259259259
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "n_items": 108,
+    "n_malicious": 50,
+    "n_accidental": 4,
+    "fpr90_with_availability": 0.41379310340000003,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.4380804954,
+    "fpr90_integrity_only": 0.4310344828,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.4629940865
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "n_items": 130,
+    "n_malicious": 55,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.6133333333000001,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.4258447489,
+    "fpr90_integrity_only": 0.2666666667,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.4533730159
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "n_items": 108,
+    "n_malicious": 44,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.9062500000000001,
+    "fpr_accidental_with_availability": 0.8,
+    "macro_f1_with_availability": 0.47712418300000004,
+    "fpr90_integrity_only": 0.921875,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.3783094099
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "n_items": 92,
+    "n_malicious": 36,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.9285714286000001,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.23987776930000002,
+    "fpr90_integrity_only": 0.6428571429000001,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.4043028397
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "n_items": 96,
+    "n_malicious": 36,
+    "n_accidental": 12,
+    "fpr90_with_availability": 0.4833333333,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.33752505920000003,
+    "fpr90_integrity_only": 0.6166666667,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.40005192110000004
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "n_items": 78,
+    "n_malicious": 29,
+    "n_accidental": 10,
+    "fpr90_with_availability": 0.6326530612,
+    "fpr_accidental_with_availability": 1.0,
+    "macro_f1_with_availability": 0.2803080308,
+    "fpr90_integrity_only": 0.9183673469,
+    "fpr_accidental_integrity_only": 1.0,
+    "macro_f1_integrity_only": 0.3449612403
+   }
+  ],
+  "test": {
+   "n_runs": 12,
+   "supported": false,
+   "primary_fpr_at_90_recall": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 44.5,
+    "p": 0.34619140625,
+    "median_diff": 0.016433189699999934,
+    "median_diff_ci": [
+     -0.10526831179999999,
+     0.20952380955000002
+    ],
+    "rank_biserial": 0.14102564102564102,
+    "p_holm": 0.34619140625,
+    "supported": false
+   },
+   "macro_f1": {
+    "n": 12,
+    "n_nonzero": 12,
+    "w_plus": 41.0,
+    "p": 0.454833984375,
+    "median_diff": -0.022320099050000014,
+    "median_diff_ci": [
+     -0.04502756445,
+     0.06775909510000003
+    ],
+    "rank_biserial": 0.05128205128205128,
+    "p_holm": 0.454833984375,
+    "supported": false
+   },
+   "mcnemar": {
+    "b": 114,
+    "c": 119,
+    "p": 0.652823024614445,
+    "odds_ratio": 0.957983193277311
+   },
+   "macro_f1_other_way_p": 0.574951171875,
+   "mcnemar_other_way_p": 0.3966758135431012,
+   "contested": false,
+   "fpr_accidental_median": {
+    "with_availability": 1.0,
+    "integrity_only": 1.0
+   }
+  }
+ },
+ "H3": {
+  "per_replay": [
+   {
+    "run_id": "replay-checksum_only-test-dn3-high-01",
+    "policy": "checksum_only",
+    "replicas_created": 2,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 55,
+    "schedule": "test-dn3-high-01"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn3-high-02",
+    "policy": "checksum_only",
+    "replicas_created": 10,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 41,
+    "schedule": "test-dn3-high-02"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn3-high-03",
+    "policy": "checksum_only",
+    "replicas_created": 10,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 5,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 21,
+    "schedule": "test-dn3-high-03"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn3-low-01",
+    "policy": "checksum_only",
+    "replicas_created": 10,
+    "tampered_replicas_created": 1,
+    "created_on_disk_tampered_blocks": 5,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 50,
+    "schedule": "test-dn3-low-01"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn3-low-02",
+    "policy": "checksum_only",
+    "replicas_created": 4,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 82,
+    "schedule": "test-dn3-low-02"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn3-low-03",
+    "policy": "checksum_only",
+    "replicas_created": 4,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 4,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 21,
+    "schedule": "test-dn3-low-03"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn5-high-01",
+    "policy": "checksum_only",
+    "replicas_created": 1772,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 8,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 19,
+    "schedule": "test-dn5-high-01"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn5-high-02",
+    "policy": "checksum_only",
+    "replicas_created": 34,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 3,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 38,
+    "schedule": "test-dn5-high-02"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn5-high-03",
+    "policy": "checksum_only",
+    "replicas_created": 9,
+    "tampered_replicas_created": 1,
+    "created_on_disk_tampered_blocks": 2,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 21,
+    "schedule": "test-dn5-high-03"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn5-low-01",
+    "policy": "checksum_only",
+    "replicas_created": 338,
+    "tampered_replicas_created": 1,
+    "created_on_disk_tampered_blocks": 14,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 7,
+    "schedule": "test-dn5-low-01"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn5-low-02",
+    "policy": "checksum_only",
+    "replicas_created": 420,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 6,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 6,
+    "schedule": "test-dn5-low-02"
+   },
+   {
+    "run_id": "replay-checksum_only-test-dn5-low-03",
+    "policy": "checksum_only",
+    "replicas_created": 225,
+    "tampered_replicas_created": 1,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 12,
+    "schedule": "test-dn5-low-03"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn3-high-01",
+    "policy": "hdfs_reactive",
+    "replicas_created": 1,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 55,
+    "schedule": "test-dn3-high-01"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn3-high-02",
+    "policy": "hdfs_reactive",
+    "replicas_created": 3,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 41,
+    "schedule": "test-dn3-high-02"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn3-high-03",
+    "policy": "hdfs_reactive",
+    "replicas_created": 10,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 4,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 21,
+    "schedule": "test-dn3-high-03"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn3-low-01",
+    "policy": "hdfs_reactive",
+    "replicas_created": 10,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 51,
+    "schedule": "test-dn3-low-01"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn3-low-02",
+    "policy": "hdfs_reactive",
+    "replicas_created": 4,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 82,
+    "schedule": "test-dn3-low-02"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn3-low-03",
+    "policy": "hdfs_reactive",
+    "replicas_created": 3,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 3,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 21,
+    "schedule": "test-dn3-low-03"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn5-high-01",
+    "policy": "hdfs_reactive",
+    "replicas_created": 88,
+    "tampered_replicas_created": 2,
+    "created_on_disk_tampered_blocks": 10,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 19,
+    "schedule": "test-dn5-high-01"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn5-high-02",
+    "policy": "hdfs_reactive",
+    "replicas_created": 32,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 8,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 40,
+    "schedule": "test-dn5-high-02"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn5-high-03",
+    "policy": "hdfs_reactive",
+    "replicas_created": 7,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 19,
+    "schedule": "test-dn5-high-03"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn5-low-01",
+    "policy": "hdfs_reactive",
+    "replicas_created": 19,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 8,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 8,
+    "schedule": "test-dn5-low-01"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn5-low-02",
+    "policy": "hdfs_reactive",
+    "replicas_created": 24,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 7,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 11,
+    "schedule": "test-dn5-low-02"
+   },
+   {
+    "run_id": "replay-hdfs_reactive-test-dn5-low-03",
+    "policy": "hdfs_reactive",
+    "replicas_created": 8,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 11,
+    "schedule": "test-dn5-low-03"
+   },
+   {
+    "run_id": "replay-idaf-test-dn3-high-01",
+    "policy": "idaf",
+    "replicas_created": 3,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 55,
+    "schedule": "test-dn3-high-01"
+   },
+   {
+    "run_id": "replay-idaf-test-dn3-high-02",
+    "policy": "idaf",
+    "replicas_created": 3,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 41,
+    "schedule": "test-dn3-high-02"
+   },
+   {
+    "run_id": "replay-idaf-test-dn3-high-03",
+    "policy": "idaf",
+    "replicas_created": 10,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 4,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 20,
+    "schedule": "test-dn3-high-03"
+   },
+   {
+    "run_id": "replay-idaf-test-dn3-low-01",
+    "policy": "idaf",
+    "replicas_created": 11,
+    "tampered_replicas_created": 1,
+    "created_on_disk_tampered_blocks": 0,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 50,
+    "schedule": "test-dn3-low-01"
+   },
+   {
+    "run_id": "replay-idaf-test-dn3-low-02",
+    "policy": "idaf",
+    "replicas_created": 3,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 86,
+    "schedule": "test-dn3-low-02"
+   },
+   {
+    "run_id": "replay-idaf-test-dn3-low-03",
+    "policy": "idaf",
+    "replicas_created": 1,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 21,
+    "schedule": "test-dn3-low-03"
+   },
+   {
+    "run_id": "replay-idaf-test-dn5-high-01",
+    "policy": "idaf",
+    "replicas_created": 1594,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 10,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 19,
+    "schedule": "test-dn5-high-01"
+   },
+   {
+    "run_id": "replay-idaf-test-dn5-high-02",
+    "policy": "idaf",
+    "replicas_created": 41,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 5,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 38,
+    "schedule": "test-dn5-high-02"
+   },
+   {
+    "run_id": "replay-idaf-test-dn5-high-03",
+    "policy": "idaf",
+    "replicas_created": 10,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 23,
+    "schedule": "test-dn5-high-03"
+   },
+   {
+    "run_id": "replay-idaf-test-dn5-low-01",
+    "policy": "idaf",
+    "replicas_created": 278,
+    "tampered_replicas_created": 0,
+    "created_on_disk_tampered_blocks": 14,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 6,
+    "schedule": "test-dn5-low-01"
+   },
+   {
+    "run_id": "replay-idaf-test-dn5-low-02",
+    "policy": "idaf",
+    "replicas_created": 442,
+    "tampered_replicas_created": 3,
+    "created_on_disk_tampered_blocks": 11,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 11,
+    "schedule": "test-dn5-low-02"
+   },
+   {
+    "run_id": "replay-idaf-test-dn5-low-03",
+    "policy": "idaf",
+    "replicas_created": 207,
+    "tampered_replicas_created": 5,
+    "created_on_disk_tampered_blocks": 1,
+    "unavailability_minutes": 0.0,
+    "api_attacks_unmatched_to_blocks": 0,
+    "malicious_content_blocks": 12,
+    "schedule": "test-dn5-low-03"
+   }
+  ],
+  "test": {
+   "n_schedules": 12,
+   "superiority": {
+    "checksum_only": {
+     "n": 12,
+     "n_nonzero": 4,
+     "w_plus": 3.0,
+     "p": 0.8125,
+     "median_diff": 0.0,
+     "median_diff_ci": [
+      0.0,
+      0.0
+     ],
+     "rank_biserial": -0.4,
+     "p_holm": 1.0,
+     "supported": false
+    },
+    "hdfs_reactive": {
+     "n": 12,
+     "n_nonzero": 4,
+     "w_plus": 2.0,
+     "p": 0.875,
+     "median_diff": 0.0,
+     "median_diff_ci": [
+      -0.5,
+      0.0
+     ],
+     "rank_biserial": -0.6,
+     "p_holm": 1.0,
+     "supported": false
+    }
+   },
+   "noninferiority": {
+    "checksum_only": {
+     "p": 1.0,
+     "ratio": NaN,
+     "ratio_ci": [
+      NaN,
+      NaN
+     ],
+     "margin": 0.05,
+     "non_inferior": false
+    },
+    "hdfs_reactive": {
+     "p": 1.0,
+     "ratio": NaN,
+     "ratio_ci": [
+      NaN,
+      NaN
+     ],
+     "margin": 0.05,
+     "non_inferior": false
+    }
+   },
+   "supported": false
+  }
+ },
+ "H4": {
+  "per_incident": [
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5760.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 26.183
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i02",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5100.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i02",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5100.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i03",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4560.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i03",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4560.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i04",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.359
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i04",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4080.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i05",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 110.783
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i05",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 40.489
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i06",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2400.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i06",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2400.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i07",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 1680.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i07",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 1680.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i08",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 1200.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i08",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i09",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 540.0
+   },
+   {
+    "run_id": "test-dn3-high-01",
+    "incident_id": "test-dn3-high-01-i09",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 540.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i01",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5940.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i01",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5940.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i02",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5220.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i02",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5220.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i03",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4500.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i03",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 478.435
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i04",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3660.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i04",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3660.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i05",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3180.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i05",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3180.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i06",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2460.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i06",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 130.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i07",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 141.136
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i07",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 50.203
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i08",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 900.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i08",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": -2950.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i09",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 240.0
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "incident_id": "test-dn3-high-02-i09",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 240.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i01",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5880.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i01",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5880.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i02",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5400.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i02",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5400.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i03",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4620.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i03",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4620.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i04",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3900.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i04",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 8.196
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i05",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3480.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i05",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3480.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i06",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2820.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i06",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 108.228
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i07",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 21.515
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i07",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i08",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 1140.0
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i08",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 256.178
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i09",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": -5019.618
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "incident_id": "test-dn3-high-03-i09",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": -2210.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i01",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 17.27
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i01",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5940.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i02",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.238
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i02",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5520.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i03",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4740.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i03",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i04",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4140.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i04",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4140.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i05",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": -1489.67
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i05",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": -1010.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i06",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 110.544
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i06",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 278.616
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i07",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 20.623
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i07",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 45.756
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i08",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.038
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i08",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 900.0
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i09",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.033
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "incident_id": "test-dn3-low-01-i09",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 120.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i01",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 2.068
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i01",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 6000.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i02",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5100.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i02",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5100.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i03",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4680.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i03",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4680.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i04",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.273
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i04",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4140.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i05",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3360.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i05",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i06",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2520.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i06",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2520.0
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i07",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.504
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i07",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 143.716
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i08",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 20.761
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i08",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 188.734
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i09",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.023
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "incident_id": "test-dn3-low-02-i09",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 360.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i01",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.5700000000000003
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i01",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5820.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i02",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 2.8040000000000003
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i02",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5340.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i03",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4560.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i03",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 70.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i04",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3780.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i04",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3780.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i05",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 230.559
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i05",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3060.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i06",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2340.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i06",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2340.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i07",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 260.685
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i07",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 1740.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i08",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 2.964
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i08",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 900.0
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i09",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 50.585
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "incident_id": "test-dn3-low-03-i09",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 50.775
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i01",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 104.652
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i01",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 104.645
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i02",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5160.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i02",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i03",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4200.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i03",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4200.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i04",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 2.934
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i04",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3660.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i05",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2880.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i05",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 196.786
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i06",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 23.948
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i06",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 21.312
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i07",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": -1755.904
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i07",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": -470.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i08",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.146
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i08",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 840.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i09",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 180.0
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "incident_id": "test-dn5-high-01-i09",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 180.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 6.772
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 6.764
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i02",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 56.226
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i02",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 173.007
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i03",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4680.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i03",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4680.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i04",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3959.998
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i04",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3959.998
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i05",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 219.158
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i05",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3000.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i06",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2280.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i06",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2280.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i07",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 1500.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i07",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i08",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 7.629
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i08",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 1020.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i09",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 360.0
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "incident_id": "test-dn5-high-02-i09",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 50.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i01",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 2.932
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i01",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5460.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i02",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.236
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i02",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4980.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i03",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 4379.999
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i03",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 61.899
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i04",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3720.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i04",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 30.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i05",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2880.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i05",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 30.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i06",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2340.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i06",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 85.472
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i07",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 1560.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i07",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 291.574
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i08",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 840.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i08",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 840.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i09",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 240.0
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "incident_id": "test-dn5-high-03-i09",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 240.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.055
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 91.686
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i02",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 50.353
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i02",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5340.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i03",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.47200000000000003
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i03",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4800.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i04",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": -1669.602
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i04",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": -1590.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i05",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.347
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i05",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3360.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i06",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2700.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i06",
+    "scenario": "compound_exhaustion_as_cover",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2700.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i07",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 90.39
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i07",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2040.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i08",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 1200.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i08",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 130.0
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i09",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.218
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "incident_id": "test-dn5-low-01-i09",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 360.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.089
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 16.497
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i02",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 5220.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i02",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i03",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 50.887
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i03",
+    "scenario": "compound_fault_masked_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 409.772
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i04",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.053
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i04",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3660.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i05",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 41.053
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i05",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3060.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i06",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 3.072
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i06",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 2400.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i07",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 126.411
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i07",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 1800.0
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i08",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 20.927
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i08",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 295.4
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i09",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": -3179.973
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "incident_id": "test-dn5-low-02-i09",
+    "scenario": "network_fault",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": -1150.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.018000000000000002
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i01",
+    "scenario": "silent_tampering",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5820.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i02",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.017
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i02",
+    "scenario": "accidental_corruption",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 5040.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i03",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.031
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i03",
+    "scenario": "compound_attack_on_failing_node",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 4320.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i04",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 3600.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i04",
+    "scenario": "node_failure",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 10.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i05",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.043000000000000003
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i05",
+    "scenario": "unauthorized_overwrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 3000.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i06",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "idaf",
+    "detected": false,
+    "ttd_s": 2460.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i06",
+    "scenario": "resource_exhaustion",
+    "kind": "availability",
+    "who": "baseline",
+    "detected": true,
+    "ttd_s": 110.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i07",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.036000000000000004
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i07",
+    "scenario": "ransomware_rewrite",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 1860.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i08",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 18.068
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i08",
+    "scenario": "malicious_insertion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 1080.0
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i09",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "idaf",
+    "detected": true,
+    "ttd_s": 0.04
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "incident_id": "test-dn5-low-03-i09",
+    "scenario": "mass_deletion",
+    "kind": "integrity",
+    "who": "baseline",
+    "detected": false,
+    "ttd_s": 420.0
+   }
+  ],
+  "latency_per_run": [
+   {
+    "run_id": "test-dn3-high-01",
+    "records": 1121893,
+    "alerts_with_latency": 2786,
+    "policy": "reactive",
+    "latency_ms_p50": 579.1792869567871,
+    "latency_ms_p95": 579.1792869567871,
+    "compute_ms_p95": 1.5254473968525406
+   },
+   {
+    "run_id": "test-dn3-high-02",
+    "records": 1007575,
+    "alerts_with_latency": 28,
+    "policy": "reactive",
+    "latency_ms_p50": 180.4366111755371,
+    "latency_ms_p95": 702.5350928306575,
+    "compute_ms_p95": 2.244391303975128
+   },
+   {
+    "run_id": "test-dn3-high-03",
+    "records": 1096078,
+    "alerts_with_latency": 89,
+    "policy": "reactive",
+    "latency_ms_p50": 228.90877723693848,
+    "latency_ms_p95": 585.4891777038574,
+    "compute_ms_p95": 1.032283645690767
+   },
+   {
+    "run_id": "test-dn3-low-01",
+    "records": 246918,
+    "alerts_with_latency": 1920,
+    "policy": "reactive",
+    "latency_ms_p50": 86.16042137145996,
+    "latency_ms_p95": 131.83367252349842,
+    "compute_ms_p95": 1.507305349900889
+   },
+   {
+    "run_id": "test-dn3-low-02",
+    "records": 255546,
+    "alerts_with_latency": 5871,
+    "policy": "reactive",
+    "latency_ms_p50": 97.28360176086426,
+    "latency_ms_p95": 189.9557113647461,
+    "compute_ms_p95": 1.6379402441089042
+   },
+   {
+    "run_id": "test-dn3-low-03",
+    "records": 238899,
+    "alerts_with_latency": 1176,
+    "policy": "reactive",
+    "latency_ms_p50": 52.405357360839844,
+    "latency_ms_p95": 200.80679655075073,
+    "compute_ms_p95": 1.616956598627439
+   },
+   {
+    "run_id": "test-dn5-high-01",
+    "records": 1390342,
+    "alerts_with_latency": 3719,
+    "policy": "reactive",
+    "latency_ms_p50": 42.91558265686035,
+    "latency_ms_p95": 513.6837959289551,
+    "compute_ms_p95": 1.5512476522417271
+   },
+   {
+    "run_id": "test-dn5-high-02",
+    "records": 1393330,
+    "alerts_with_latency": 2537,
+    "policy": "reactive",
+    "latency_ms_p50": 41.954994201660156,
+    "latency_ms_p95": 415.8863544464105,
+    "compute_ms_p95": 1.5183765412075445
+   },
+   {
+    "run_id": "test-dn5-high-03",
+    "records": 1323208,
+    "alerts_with_latency": 3021,
+    "policy": "reactive",
+    "latency_ms_p50": 42.82212257385254,
+    "latency_ms_p95": 436.36250495910645,
+    "compute_ms_p95": 1.4678639454359652
+   },
+   {
+    "run_id": "test-dn5-low-01",
+    "records": 256707,
+    "alerts_with_latency": 1845,
+    "policy": "reactive",
+    "latency_ms_p50": 91.31622314453125,
+    "latency_ms_p95": 441.75124168395996,
+    "compute_ms_p95": 4.763953800284066
+   },
+   {
+    "run_id": "test-dn5-low-02",
+    "records": 273620,
+    "alerts_with_latency": 1965,
+    "policy": "reactive",
+    "latency_ms_p50": 84.9616527557373,
+    "latency_ms_p95": 355.8847904205322,
+    "compute_ms_p95": 2.220412252063393
+   },
+   {
+    "run_id": "test-dn5-low-03",
+    "records": 255533,
+    "alerts_with_latency": 102744,
+    "policy": "reactive",
+    "latency_ms_p50": 110.1083755493164,
+    "latency_ms_p95": 363.8787269592285,
+    "compute_ms_p95": 2.08176900341641
+   }
+  ],
+  "test": {
+   "time_to_detect": {
+    "integrity": {
+     "n": 12,
+     "n_nonzero": 11,
+     "w_plus": 57.0,
+     "p": 0.01611328125,
+     "median_diff": 1330.9015,
+     "median_diff_ci": [
+      -210.0,
+      2493.0339999999997
+     ],
+     "rank_biserial": 0.7272727272727273,
+     "p_holm": 0.0322265625,
+     "supported": false
+    },
+    "availability": {
+     "n": 12,
+     "n_nonzero": 12,
+     "w_plus": 4.0,
+     "p": 0.998779296875,
+     "median_diff": -1803.524,
+     "median_diff_ci": [
+      -2607.5,
+      -747.5
+     ],
+     "rank_biserial": -0.8974358974358975,
+     "p_holm": 0.998779296875,
+     "supported": false
+    }
+   },
+   "latency": {
+    "n_runs": 12,
+    "mean_p95_ms": 409.7705960273742,
+    "ci95": [
+     315.393673578898,
+     506.2326212972402
+    ],
+    "target_ms": 1000.0,
+    "met": true
+   },
+   "detected_share": {
+    "baseline": {
+     "availability": 0.875,
+     "integrity": 0.2857142857142857
+    },
+    "idaf": {
+     "availability": 0.25,
+     "integrity": 0.5952380952380952
+    }
+   },
+   "supported": false
+  }
+ },
+ "provenance": {
+  "git": {
+   "commit": "8046338cf86374712beccd9bfd5d7081db37fcee",
+   "dirty": false
+  },
+  "test": true,
+  "archive": "/mnt/project-files/idaf-tb-test-runs",
+  "models": {
+   "availability_xgb.json": "1e8daccf1ea376b65e6be9d598783671b434c50a7b19ecb7d7ddf8dfa13b9ae3",
+   "calibrators.pkl": "5da5218f6cee158e47546236c3dce2d617d3f50176a86bc716b1ccdfe7d8b1b9",
+   "fit_log.json": "c2abb35623a13450240d1da7fa8cec5621d9941453fa277b5c76bec311727eeb",
+   "fusion.json": "9c43af21358f6f989c2c9f70afc2b6ab8352783e6e4e3000d43fa99f09d3837d",
+   "inputs.json": "b6d01467893e1f4286f497df619b797c41b9b8d137b59f54cbb3a284f76b4e39",
+   "integrity_xgb.json": "f32884bba54d3f65d6fbc6b7c746bc74fec2e799d4b1a0245dc4df44e68e1a61",
+   "node_calibrator.pkl": "dc55bc3445fd8a907cd4f519473c3e3df485eefac95e235b50267f783c483f1c",
+   "node_xgb.json": "0897dbd2dd0f27c3edbce4b647fcc1520d9bd79c4f109ad12fbfd97f159ca82e"
+  },
+  "h2_models": {
+   "h2_fit_log.json": "6c0fbc33e5b7c4676ade69d32f275e862f38babd52173daafbe0dd0ea877bb10",
+   "h2_integrity_only.json": "38ac12158919ccfa2e1c0a781d383730703bcee03934d1209c0d23f9f560dd28",
+   "h2_with_availability.json": "4252ccb28f483c6da6dff71c6219bf1802d74c4890031b0112793695e4646fef"
+  },
+  "threshold_monitor": "070da648d121a498ccc80fa7e9f7e2cc5eb660e9ff922b0956dfc499f93c264f",
+  "excluded_invalid": []
+ }
+}
