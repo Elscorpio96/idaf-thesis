@@ -200,3 +200,31 @@ thresholds are learned on training and validation runs and logged before the tes
   uncorrected and descriptive. The earlier entry calls the hold policy and the H2 comparison
   ablations, and they are reported from H3 and H2. Results are in
   `docs/results/e6_ablation_sensitivity.md`.
+- **27 December 2026 (E1 and E2 protocol, fixed before the Loghub, Backblaze and Alibaba test splits
+  are opened; engine checks, no hypothesis).** Code: `scripts/e1_loghub_test.py` and `scripts/e2_test.py`,
+  smoke-tested on validation data only (where they reproduce the development figures). The test
+  splits are opened once, by a run on a clean commit.
+  - All models are fitted on the training split or period only, with the settings frozen in
+    `docs/engines/*_dev.json`. There is no refit or tuning on test, and seeds run from 20261215 to 20261224.
+  - E1 (Loghub time split). XGBoost is IDAF's integrity model family. The comparison models are the
+    unseen-template rule, Isolation Forest, the DeepLog-style LSTM and the LSTM autoencoder (fixed
+    settings, the same seeded sample of 60,000 normal training sessions per seed). Metrics are
+    PR-AUC (primary), ROC-AUC, recall at 1 % FPR, and F1 at the threshold giving 1 % FPR on
+    validation (the IDAF alert budget). Tests on the seed-0 models: DeLong ROC-AUC and exact
+    McNemar on the test decisions, XGBoost against each model, each with Holm over 4. Friedman and
+    Nemenyi on PR-AUC across the 10 seeds.
+  - E2 Backblaze (7, 14 and 30 days). Test rows are all positives plus a 10 % seeded sample of
+    negatives, the same as development. XGBoost (10 seeds) is compared with Random Forest (10
+    seeds), Random Survival Forest (fixed settings, 1 seed) and the SMART rule. The primary metric is
+    recall at 1 % false-alarm rate; ROC-AUC is secondary, with DeLong tests of XGBoost against each
+    model (Holm over 3), and a two-sided exact Wilcoxon over the 10 seeds for XGBoost against
+    Random Forest. (The first draft of this entry named a Friedman test here, which needs at least
+    3 models; it was corrected the same day, during the validation smoke test, before the test
+    period was opened.) Lead time at the 30-day horizon is the number of days before failure of the
+    first alert, at the validation threshold of 1 % false alarms.
+  - E2 Alibaba (resource forecasting only). The test period is days 7 and 8 (minutes 8640 to 11519),
+    with a rolling origin every minute. MASE uses the training days' naive scale. XGBoost (10
+    seeds) is compared with ARIMA, persistence and seasonal naive. Friedman and Nemenyi are run
+    over machines on per-machine MASE.
+  - Results are reported as engine checks. Public datasets decide no hypothesis.
+

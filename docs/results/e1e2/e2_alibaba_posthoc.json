@@ -1,0 +1,93 @@
+{
+ "exploratory": true,
+ "post_hoc": true,
+ "min_scale": 0.1,
+ "cpu_h10": {
+  "machines": 199,
+  "machines_below_min_scale": 4,
+  "mean_registered": {
+   "xgboost": 50.13672518588663,
+   "arima": 54.32853069572621,
+   "persistence": 57.518549475178105,
+   "seasonal_naive": 210.20677107752311
+  },
+  "median": {
+   "xgboost": 1.8479886757208381,
+   "arima": 1.8425367986665186,
+   "persistence": 2.153034743704238,
+   "seasonal_naive": 2.7557773525989293
+  },
+  "mean_without_low_scale": {
+   "xgboost": 1.8219488674528113,
+   "arima": 1.8096026134789698,
+   "persistence": 2.1114274912124125,
+   "seasonal_naive": 2.896292280583284
+  }
+ },
+ "cpu_h30": {
+  "machines": 199,
+  "machines_below_min_scale": 4,
+  "mean_registered": {
+   "xgboost": 58.81788557449041,
+   "arima": 65.72344034116229,
+   "persistence": 71.00450303800473,
+   "seasonal_naive": 211.6656454451661
+  },
+  "median": {
+   "xgboost": 1.9852069670415828,
+   "arima": 2.0994363948470776,
+   "persistence": 2.4623336422145234,
+   "seasonal_naive": 2.760006021736295
+  },
+  "mean_without_low_scale": {
+   "xgboost": 1.9805784439017893,
+   "arima": 2.0558806877385916,
+   "persistence": 2.4211653439692298,
+   "seasonal_naive": 2.9001196105188125
+  }
+ },
+ "mem_h10": {
+  "machines": 198,
+  "machines_below_min_scale": 12,
+  "mean_registered": {
+   "xgboost": 46.72730776587735,
+   "arima": 49.155292955809244,
+   "persistence": 49.051275472577856,
+   "seasonal_naive": 1328.9160927116066
+  },
+  "median": {
+   "xgboost": 2.7452015001701247,
+   "arima": 3.191975888967195,
+   "persistence": 3.216295776916276,
+   "seasonal_naive": 5.8988867667968545
+  },
+  "mean_without_low_scale": {
+   "xgboost": 2.7582512489768822,
+   "arima": 3.204324771458476,
+   "persistence": 3.2319498036582845,
+   "seasonal_naive": 6.606582618192686
+  }
+ },
+ "mem_h30": {
+  "machines": 198,
+  "machines_below_min_scale": 12,
+  "mean_registered": {
+   "xgboost": 69.01135917755737,
+   "arima": 73.91884885763724,
+   "persistence": 73.79359328481533,
+   "seasonal_naive": 1338.194655502231
+  },
+  "median": {
+   "xgboost": 3.373027681295806,
+   "arima": 4.137602209851819,
+   "persistence": 4.162354384948065,
+   "seasonal_naive": 5.920718574911941
+  },
+  "mean_without_low_scale": {
+   "xgboost": 3.3890795874967257,
+   "arima": 4.127288180263056,
+   "persistence": 4.154200299980445,
+   "seasonal_naive": 6.620335657991746
+  }
+ }
+}
